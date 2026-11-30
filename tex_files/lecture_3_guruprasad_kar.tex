@@ -1,0 +1,648 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Quantum Information Processing and Quantum Computation - Lecture 3},
+    pdfauthor={Guruprasad Kar}
+}
+
+% --- Self-contained Dirac & Quantum Information Macros ---
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\ketbra}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\op}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Sign}{Sign}
+\newcommand{\Hil}{\mathcal{H}}
+\newcommand{\vecn}{\hat{n}}
+\newcommand{\vecsig}{\vec{\sigma}}
+
+% --- Theorem & Box Environments ---
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{problem}{Problem}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newtcolorbox{keybox}[1][]{
+    colback=blue!3!white,
+    colframe=blue!55!black,
+    fonttitle=\bfseries,
+    breakable,
+    #1
+}
+
+\newtcolorbox{warnbox}[1][]{
+    colback=red!3!white,
+    colframe=red!60!black,
+    fonttitle=\bfseries,
+    breakable,
+    #1
+}
+
+\title{\textbf{Quantum Information Processing and Quantum Computation}\\
+\large Lecture Notes --- Part 3 (MTech-2020 QC)}
+\author{Prof.\ Guruprasad Kar}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================================
+% [Slide 1] Title Slide
+% ============================================================================
+\section{Recap: Density Operators, Hidden Variables, and Bloch Sphere}
+
+% [Slide 2]
+\subsection{Density Operators and Generalized Born Rule}
+
+\begin{definition}[Density Operator]
+A quantum state is represented by a density operator $D$ satisfying:
+\begin{enumerate}
+    \item It is self-adjoint: $D = D^\dagger$.
+    \item It is positive semidefinite: $\bra{\psi}D\ket{\psi} \ge 0$ for all $\ket{\psi} \in \Hil$.
+    \item Its trace is one: $\Tr[D] = 1$.
+\end{enumerate}
+If $D$ satisfies the extra condition $D^2 = D$, then $D = \ketbra{\phi}{\phi}$ for some unit vector $\ket{\phi}$ (a pure state). Furthermore, the set of density operators forms a convex set.
+\end{definition}
+
+% [Slide 3]
+\begin{keybox}[title={Generalized Born Rule (Slide 3)}]
+For a state $D$ and a self-adjoint observable $A = \sum_i a_i P_i$, the probability of obtaining the $i$-th result $a_i$ is
+\[
+    p(i \mid D, A) = \Tr[D P_i].
+\]
+When $D$ is pure, i.e.\ $D = \ketbra{\psi}{\psi}$, this reduces to $p(i \mid D, A) = \Tr[P_i\ketbra{\psi}{\psi}] = \bra{\psi}P_i\ket{\psi}$.
+\end{keybox}
+
+% [Slide 4]
+\subsection{Standard QM Interpretation vs.\ Hidden-Variable Theories}
+
+Under the standard interpretation of quantum mechanics (QM), for a qubit in state $\ket{0}$:
+\begin{enumerate}
+    \item[(a)] $\sigma_z$ can be considered a property of an individual system, as $v_{\ket{0}}(\sigma_z) = +1$.
+    \item[(b)] $\sigma_x$ is \emph{not} a pre-existing reality: measurement does not reveal a pre-existing property, as $v_{\ket{0}}(\sigma_x)$ cannot be defined in QM.
+\end{enumerate}
+However, suppose one claims that for an individual system both $\sigma_z$ and $\sigma_x$ possess pre-existing values---namely, when a large ensemble is prepared in $\ket{0}$, $50\%$ of the particles already have $\sigma_x = +1$ and the remaining $50\%$ have $\sigma_x = -1$.
+
+% [Slide 5]
+Does quantum mechanics contradict this for a single qubit? No: a deterministic hidden-variable model for a single qubit is possible. The complete (actual) state is $(\psi, \lambda)$ with deterministic spin assignments $v_{\psi,\lambda}(\sigma_n) = \pm 1$, reproducing QM statistics via a distribution $\rho(\lambda) \ge 0$ ($\int \rho(\lambda)\,d\lambda = 1$):
+\[
+    \int v_{\psi,\lambda}(\sigma_n)\,\rho(\lambda)\,d\lambda = \bra{\psi}\sigma_n\ket{\psi}.
+\]
+
+% [Slide 6]
+In general, in a \emph{hidden-variable theory} (HVT), a quantum ensemble of identically prepared states $\{\ket{\psi}\}$ consists of individual systems differing in $\lambda$. Knowledge of $(\ket{\psi}, \lambda)$ provides definite values $v_{\psi,\lambda}(A) \in \{\text{eigenvalues of } A\}$ for all observables $A$, and
+\[
+    \int v_{\psi,\lambda}(A)\,\rho(\lambda)\,d\lambda = \bra{\psi}A\ket{\psi}
+    \qquad\text{with } \rho(\lambda) \ge 0,\ \int \rho(\lambda)\,d\lambda = 1.
+\]
+
+% [Slide 7]
+\subsection{Bloch Sphere and Qubit Spin Measurement Statistics}
+
+Any $2\times 2$ qubit density matrix can be expanded in the Pauli basis $\{I, \sigma_x, \sigma_y, \sigma_z\}$ as $D = a_0 I + a_x\sigma_x + a_y\sigma_y + a_z\sigma_z$:
+\begin{enumerate}
+    \item[(a)] Hermiticity ($D=D^\dagger$) $\implies a_0, a_x, a_y, a_z \in \mathbb{R}$.
+    \item[(b)] Trace condition ($\Tr[D]=1$) $\implies a_0 = \frac{1}{2}$, so setting $\vec{n} = (2a_x, 2a_y, 2a_z)$ gives
+    \[
+        D = \frac{1}{2}\bigl[I + 2a_x\sigma_x + 2a_y\sigma_y + 2a_z\sigma_z\bigr] = \frac{1}{2}\bigl[I + \vec{n}\cdot\vecsig\bigr],
+    \]
+    where $\vec{n}\cdot\vecsig = |\vec{n}|(\vecn\cdot\vecsig)$.
+    \item[(c)] Positivity: Since the eigenvalues of $D$ are $\frac{1}{2}(1 + |\vec{n}|)$ and $\frac{1}{2}(1 - |\vec{n}|)$, positivity requires $|\vec{n}| \le 1$.
+\end{enumerate}
+
+% [Slide 8]
+Pure states satisfy $D^2 = D \iff |\vec{n}| = 1$. Examples include:
+\begin{align*}
+    \ketbra{0}{0} &= \begin{bmatrix} 1 \\ 0 \end{bmatrix}\begin{bmatrix} 1 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} = \frac{1}{2}[I + \sigma_z], &
+    \ketbra{1}{1} &= \begin{bmatrix} 0 \\ 1 \end{bmatrix}\begin{bmatrix} 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix} = \frac{1}{2}[I - \sigma_z], \\
+    \ketbra{+}{+} &= \frac{1}{2}\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} = \frac{1}{2}[I + \sigma_x], &
+    \ketbra{-}{-} &= \frac{1}{2}[I - \sigma_x].
+\end{align*}
+
+% [Slide 9]
+\begin{center}
+\begin{tikzpicture}[scale=1.45]
+    \draw[thick] (0,0) circle (1cm);
+    \draw[dashed] (-1,0) arc (180:360:1 and 0.35);
+    \draw[dashed] (1,0) arc (0:180:1 and 0.35);
+    \draw[->] (0,0) -- (0,1.25) node[above] {$Z\; (\ketbra{0}{0})$};
+    \draw[->] (0,0) -- (1.3,0) node[right] {$Y$};
+    \draw[->] (0,0) -- (-0.6,-0.7) node[below left] {$X\; (\ketbra{+}{+})$};
+    \draw[->, blue!70!black, thick] (0,0) -- (0.35,0.55) node[above right] {$\vec{n}$};
+    \node[below] at (0,-1.05) {$\ketbra{1}{1}$};
+    \node[above right] at (0.7,0.7) {$\ketbra{-}{-}$};
+\end{tikzpicture}
+\end{center}
+Qubit states correspond to points in the unit Bloch sphere: (a) surface points ($|\vec{n}|=1$) represent pure states, while (b) interior mixed states ($|\vec{n}|<1$) can be decomposed into mixtures of pure states in infinitely many ways.
+
+% [Slide 10]
+For spin measurement along a unit vector $\vec{m}$ ($|\vec{m}| = 1$), $\vec{m}\cdot\vecsig = (+1)\frac{1}{2}[I + \vec{m}\cdot\vecsig] + (-1)\frac{1}{2}[I - \vec{m}\cdot\vecsig]$. By the generalized Born rule:
+\begin{align*}
+    p(+\mid \vec{m}\cdot\vecsig)
+    &= \Tr\!\left[D\,\frac{1}{2}(I + \vec{m}\cdot\vecsig)\right]
+     = \Tr\!\left[\frac{1}{2}(I + \vec{n}\cdot\vecsig)\frac{1}{2}(I + \vec{m}\cdot\vecsig)\right]
+     = \frac{1}{2}(1 + \vec{n}\cdot\vec{m}), \\
+    \langle \vec{m}\cdot\vecsig \rangle
+    &= (+1)\frac{1}{2}(1 + \vec{m}\cdot\vec{n}) + (-1)\frac{1}{2}(1 - \vec{m}\cdot\vec{n}) = \vec{m}\cdot\vec{n}.
+\end{align*}
+
+% [Slide 11]
+\begin{keybox}[title={Pure-State Spin Measurement Summary (Slide 11)}]
+Every pure qubit state $\ket{\psi}$ is the $+1$ eigenstate of some spin observable $\vecn\cdot\vecsig$ (with $|\vecn|=1$). For spin measurement along any unit vector $\vec{m}$:
+\[
+    p(\text{up}) = \frac{1}{2}(1 + \vecn\cdot\vec{m}), \qquad
+    p(\text{down}) = \frac{1}{2}(1 - \vecn\cdot\vec{m}), \qquad
+    \bra{\psi}\vec{m}\cdot\vecsig\ket{\psi} = \vecn\cdot\vec{m}.
+\]
+\end{keybox}
+
+% ============================================================================
+\section{Bell's Hidden-Variable Model for a Single Qubit}
+
+% [Slide 12]
+Let the completed state of a single qubit be $(\psi, \lambda) \equiv (\vecn, \lambda)$, where the hidden variable $\lambda \in \bigl[-\frac{1}{2}, \frac{1}{2}\bigr]$ is uniformly distributed, i.e.\ $\rho(\lambda) = 1$ on $\bigl[-\frac{1}{2}, \frac{1}{2}\bigr]$. Bell defined the definite value assignment for spin observable $\vec{m}\cdot\vecsig$ as
+\[
+    v_{\vecn,\lambda}[\vec{m}\cdot\vecsig]
+    = \Sign\!\left(\lambda + \frac{1}{2}|\vecn\cdot\vec{m}|\,\Sign(\vecn\cdot\vec{m})\right),
+\]
+where
+\[
+    \Sign(x) = \begin{cases} +1 & \text{when } x \ge 0, \\ -1 & \text{when } x < 0. \end{cases}
+\]
+
+% [Slide 13]
+\paragraph{Verification (Case 1: $\vecn\cdot\vec{m} < 0$, Slide 13):}
+When $\vecn\cdot\vec{m} < 0$, we have $\Sign(\vecn\cdot\vec{m}) = -1$, so the argument of $\Sign$ is $\lambda - \frac{1}{2}|\vecn\cdot\vec{m}|$. This is negative for $\lambda \in \bigl[-\frac{1}{2}, \frac{1}{2}|\vecn\cdot\vec{m}|\bigr)$ and non-negative for $\lambda \in \bigl[\frac{1}{2}|\vecn\cdot\vec{m}|, \frac{1}{2}\bigr]$. Integrating with $\rho(\lambda) = 1$:
+\begin{align*}
+    \langle \vec{m}\cdot\vecsig \rangle
+    &= \int_{-1/2}^{1/2} \rho(\lambda)\,v_{\vecn,\lambda}[\vec{m}\cdot\vecsig]\,d\lambda \\
+    &= \int_{-1/2}^{1/2} \Sign\!\left(\lambda + \frac{1}{2}|\vecn\cdot\vec{m}|\,\Sign(\vecn\cdot\vec{m})\right) d\lambda \\
+    &= \int_{-1/2}^{\frac{1}{2}|\vecn\cdot\vec{m}|} (-1)\,d\lambda + \int_{\frac{1}{2}|\vecn\cdot\vec{m}|}^{1/2} (+1)\,d\lambda \\
+    &= -\frac{1}{2}\bigl(1 + |\vecn\cdot\vec{m}|\bigr) + \frac{1}{2}\bigl(1 - |\vecn\cdot\vec{m}|\bigr)
+     = -|\vecn\cdot\vec{m}| = \vecn\cdot\vec{m}.
+\end{align*}
+(The case $\vecn\cdot\vec{m} \ge 0$ holds symmetrically.) Hence all single-qubit quantum statistics are reproduced by Bell's deterministic hidden-variable model.
+
+% ============================================================================
+\section{The EPR Argument and No-Signaling}
+
+% [Slide 14]
+\subsection{The Einstein--Podolsky--Rosen (EPR) Argument}
+
+EPR formulated their argument around three foundational premises:
+\begin{enumerate}
+    \item \textbf{Reality:} If, without in any way disturbing a system, we can predict with certainty (i.e.\ with probability equal to unity) the value of a physical quantity, then there exists an element of physical reality corresponding to that quantity.
+    \item \textbf{Locality (Separability):} If systems are spatially separated, a disturbance on one system does not instantaneously affect the reality pertaining to the other.
+    \item \textbf{Criterion of Completeness:} Every element of physical reality must have a counterpart in the physical theory.
+\end{enumerate}
+
+% [Slide 15]
+Consider two spatially separated particles $1$ and $2$ prepared in the Bell state
+\[
+    \ket{\phi^+} = \frac{1}{\sqrt{2}}\bigl(\ket{00} + \ket{11}\bigr) = \frac{1}{\sqrt{2}}\bigl(\ket{++} + \ket{--}\bigr).
+\]
+Due to the perfect correlation, by measuring $\sigma_z$ on particle $1$, one can predict with certainty the result of a $\sigma_z$ measurement on particle $2$. By Locality, measuring particle $1$ cannot instantaneously change the reality of particle $2$. Therefore, the reality for $\sigma_z$ on particle $2$ must have existed prior to measurement.
+
+% [Slide 16]
+By the exact same argument, Alice could instead measure $\sigma_x$ on particle $1$ and predict $\sigma_x$ on particle $2$ with certainty. Thus, for a single particle $2$, \emph{both} $\sigma_z$ and $\sigma_x$ would have to be simultaneous elements of reality. Yet in quantum mechanics, no state exists in which both $\sigma_z$ and $\sigma_x$ are simultaneously definite.
+\begin{warnbox}
+\textbf{EPR Conclusion:} Because QM does not capture both simultaneous realities, it must be incomplete.
+
+\textbf{Bell's Question:} Rather than assuming local realism and concluding incompleteness, Bell asked: \emph{Is the idea of local realism compatible with the predictions of quantum mechanics at all?}
+\end{warnbox}
+
+% [Slide 17]
+\subsection{Indistinguishability of Ensembles and No-Signaling}
+
+Suppose Bob is handed one of two boxes:
+\begin{itemize}
+    \item \textbf{Box 1:} Contains $50\%\ \ket{0}$ and $50\%\ \ket{1}$ ($\rho_1 = \frac{1}{2}\ketbra{0}{0} + \frac{1}{2}\ketbra{1}{1} = \frac{I}{2}$).
+    \item \textbf{Box 2:} Contains $50\%\ \ket{+}$ and $50\%\ \ket{-}$ ($\rho_2 = \frac{1}{2}\ketbra{+}{+} + \frac{1}{2}\ketbra{-}{-} = \frac{I}{2}$).
+\end{itemize}
+For \emph{any} self-adjoint observable $A$, the expectation value in both ensembles is identical:
+\[
+    \frac{1}{2}\bra{0}A\ket{0} + \frac{1}{2}\bra{1}A\ket{1}
+    = \frac{1}{2}\bra{+}A\ket{+} + \frac{1}{2}\bra{-}A\ket{-}.
+\]
+Hence these two ensembles cannot be discriminated by any local measurement.
+
+% [Slide 18]
+Consequently, when Alice and Bob share many pairs of $\ket{\phi^+}$:
+\begin{itemize}
+    \item If Alice measures $\sigma_z$ on each of her qubits, Bob's ensemble is $50\%\ \ket{0}$ and $50\%\ \ket{1}$.
+    \item If Alice measures $\sigma_x$ on each of her qubits, Bob's ensemble is $50\%\ \ket{+}$ and $50\%\ \ket{-}$.
+\end{itemize}
+Because Bob cannot discriminate between the two ensembles, \emph{no information is transferred to Bob regarding Alice's choice of measurement} (the no-signaling principle).
+
+% ============================================================================
+\section{The Bell--CHSH Inequality and GHZ Nonlocality}
+
+% [Slide 19]
+\subsection{Derivation of the Bell--CHSH Inequality}
+
+Consider two spatially separated parties holding correlated subsystems governed by a shared hidden variable $\lambda$. Alice chooses between two dichotomic observables $A_1, A_2$ and Bob chooses between $B_1, B_2$. Under local realism:
+\begin{enumerate}
+    \item[(a)] \textbf{Realism:} Measurements reveal pre-existing values.
+    \item[(b)] \textbf{Locality:} Observable values on one qubit are independent of the measurement choice on the other qubit:
+    \[
+        v_\lambda(A_i) = \pm 1 \quad (i=1,2), \qquad v_\lambda(B_j) = \pm 1 \quad (j=1,2).
+    \]
+    \item[(c)] \textbf{Measurement independence:} $\varrho(\lambda \mid A_i, B_j) = \varrho(\lambda)$.
+\end{enumerate}
+The correlation function is therefore
+\[
+    \langle A_i B_j \rangle = \int v_\lambda(A_i)\,v_\lambda(B_j)\,\varrho(\lambda)\,d\lambda, \qquad i,j \in \{1,2\}.
+\]
+
+% [Slide 20]
+\begin{theorem}[Bell--CHSH Inequality (Slide 20)]
+Define the hidden-variable expression
+\[
+    B_\lambda = v_\lambda(A_1)v_\lambda(B_1) + v_\lambda(A_1)v_\lambda(B_2) + v_\lambda(A_2)v_\lambda(B_1) - v_\lambda(A_2)v_\lambda(B_2).
+\]
+Factoring gives
+\[
+    B_\lambda = v_\lambda(A_1)\bigl[v_\lambda(B_1) + v_\lambda(B_2)\bigr] + v_\lambda(A_2)\bigl[v_\lambda(B_1) - v_\lambda(B_2)\bigr].
+\]
+Since $v_\lambda(B_1), v_\lambda(B_2) \in \{\pm 1\}$, either $v_\lambda(B_1) = v_\lambda(B_2)$ (so $v_\lambda(B_1)+v_\lambda(B_2)=\pm 2$ and the second bracket is $0$) or $v_\lambda(B_1) = -v_\lambda(B_2)$ (so the first bracket is $0$ and $v_\lambda(B_1)-v_\lambda(B_2)=\pm 2$). In every case, $B_\lambda = \pm 2$. Averaging over $\varrho(\lambda) \ge 0$ ($\int\varrho(\lambda)\,d\lambda = 1$) yields
+\[
+    -2 \le \int B_\lambda\,\varrho(\lambda)\,d\lambda \le 2,
+\]
+which gives the \textbf{Bell--CHSH inequality}:
+\[
+    -2 \le \langle A_1 B_1 \rangle + \langle A_1 B_2 \rangle + \langle A_2 B_1 \rangle - \langle A_2 B_2 \rangle \le 2.
+\]
+\end{theorem}
+
+% [Slide 21]
+\subsection{Quantum Violation of the Bell--CHSH Inequality}
+
+Let Alice and Bob share the singlet state $\ket{\psi^-} = \frac{1}{\sqrt{2}}(\ket{01} - \ket{10})$, and choose spin observables $A_1 = \hat{x}_1\cdot\vecsig$, $A_2 = \hat{x}_2\cdot\vecsig$, $B_1 = \hat{y}_1\cdot\vecsig$, $B_2 = \hat{y}_2\cdot\vecsig$. Using the singlet correlation identity
+\[
+    \bra{\psi^-}(\vecn\cdot\vecsig \otimes \vec{m}\cdot\vecsig)\ket{\psi^-} = -(\vecn\cdot\vec{m}),
+\]
+the quantum CHSH value is
+\[
+    B_{\text{QM}} = -(\hat{x}_1\cdot\hat{y}_1) - (\hat{x}_1\cdot\hat{y}_2) - (\hat{x}_2\cdot\hat{y}_1) + (\hat{x}_2\cdot\hat{y}_2).
+\]
+Choosing the coplanar measurement directions
+\[
+    \hat{x}_1 = (0,0,1), \qquad \hat{x}_2 = (1,0,0), \qquad
+    \hat{y}_1 = \left(\frac{1}{\sqrt{2}}, 0, \frac{1}{\sqrt{2}}\right), \qquad
+    \hat{y}_2 = \left(-\frac{1}{\sqrt{2}}, 0, \frac{1}{\sqrt{2}}\right),
+\]
+gives $\hat{x}_1\cdot\hat{y}_1 = \frac{1}{\sqrt{2}}$, $\hat{x}_1\cdot\hat{y}_2 = \frac{1}{\sqrt{2}}$, $\hat{x}_2\cdot\hat{y}_1 = \frac{1}{\sqrt{2}}$, and $\hat{x}_2\cdot\hat{y}_2 = -\frac{1}{\sqrt{2}}$, so
+\[
+    B_{\text{QM}} = -2\sqrt{2} \approx -2.828 < -2,
+\]
+violating the local-realist Bell--CHSH bound (achieving the Tsirelson bound).
+
+% [Slide 22]
+\subsection{GHZ Three-Party Nonlocality (All-Versus-Nothing Contradiction)}
+
+Consider three spatially separated parties $A, B, C$ sharing the three-qubit GHZ state
+\[
+    \ket{\psi}_{\text{GHZ}} = \frac{1}{\sqrt{2}}\bigl(\ket{0}_A\ket{0}_B\ket{0}_C - \ket{1}_A\ket{1}_B\ket{1}_C\bigr).
+\]
+This state satisfies the following four exact eigenvalue equations:
+\begin{align*}
+    (\sigma_x^A \otimes \sigma_y^B \otimes \sigma_y^C)\ket{\psi}_{\text{GHZ}} &= +\ket{\psi}_{\text{GHZ}}, \\
+    (\sigma_y^A \otimes \sigma_x^B \otimes \sigma_y^C)\ket{\psi}_{\text{GHZ}} &= +\ket{\psi}_{\text{GHZ}}, \\
+    (\sigma_y^A \otimes \sigma_y^B \otimes \sigma_x^C)\ket{\psi}_{\text{GHZ}} &= +\ket{\psi}_{\text{GHZ}}, \\
+    (\sigma_x^A \otimes \sigma_x^B \otimes \sigma_x^C)\ket{\psi}_{\text{GHZ}} &= -\ket{\psi}_{\text{GHZ}}.
+\end{align*}
+
+% [Slide 23]
+In the first three settings, $\bra{\psi}\sigma_x^A\otimes\sigma_y^B\otimes\sigma_y^C\ket{\psi}_{\text{GHZ}} = +1$ (and permutations), meaning that although each individual party's local outcome is completely random ($\pm 1$ with probability $1/2$), the product of the three local outcomes is \emph{always} $+1$. In the fourth setting, $\bra{\psi}\sigma_x^A\otimes\sigma_x^B\otimes\sigma_x^C\ket{\psi}_{\text{GHZ}} = -1$, meaning the product of the three random local outcomes is \emph{always} $-1$.
+
+% [Slide 24]
+\begin{theorem}[GHZ Contradiction with Local Realism (Slide 24)]
+Suppose a local HVT exists, assigning pre-existing values $v_\lambda(\sigma_i^K) \in \{\pm 1\}$ for $K \in \{A,B,C\}$ and $i \in \{x,y\}$. To reproduce the quantum predictions in every run, the values must satisfy:
+\begin{align*}
+    v_\lambda(\sigma_x^A)\,v_\lambda(\sigma_y^B)\,v_\lambda(\sigma_y^C) &= +1, \\
+    v_\lambda(\sigma_y^A)\,v_\lambda(\sigma_x^B)\,v_\lambda(\sigma_y^C) &= +1, \\
+    v_\lambda(\sigma_y^A)\,v_\lambda(\sigma_y^B)\,v_\lambda(\sigma_x^C) &= +1, \\
+    v_\lambda(\sigma_x^A)\,v_\lambda(\sigma_x^B)\,v_\lambda(\sigma_x^C) &= -1.
+\end{align*}
+Multiplying all four equations together gives
+\[
+    \bigl(v_\lambda(\sigma_x^A)\bigr)^2 \bigl(v_\lambda(\sigma_y^A)\bigr)^2
+    \bigl(v_\lambda(\sigma_x^B)\bigr)^2 \bigl(v_\lambda(\sigma_y^B)\bigr)^2
+    \bigl(v_\lambda(\sigma_x^C)\bigr)^2 \bigl(v_\lambda(\sigma_y^C)\bigr)^2 = -1,
+\]
+i.e.\ $+1 = -1$: a direct algebraic contradiction without any statistical inequalities!
+\end{theorem}
+
+% ============================================================================
+\section{The CHSH Pseudotelepathy Game}
+
+% [Slide 25]
+\subsection{Game Setup and Deterministic Impossibility}
+
+Alice and Bob play a cooperative game against a referee. Once the game starts, Alice and Bob are not allowed to communicate. The referee sends Alice question $a_1$ or $a_2$, and Bob question $b_1$ or $b_2$. Each player must return an answer in $\{+1, -1\}$.
+
+% [Slide 26]
+\paragraph{Winning Condition (Slide 26):}
+Alice's answer $V(a_i) \in \{\pm 1\}$ and Bob's answer $V(b_j) \in \{\pm 1\}$ must satisfy:
+\[
+    V(a_1)V(b_1) = +1, \qquad
+    V(a_1)V(b_2) = +1, \qquad
+    V(a_2)V(b_1) = +1, \qquad
+    V(a_2)V(b_2) = -1,
+\]
+or equivalently $\langle a_1 b_1 \rangle + \langle a_1 b_2 \rangle + \langle a_2 b_1 \rangle - \langle a_2 b_2 \rangle = 4$.
+
+% [Slide 27]
+\paragraph{Impossibility of Winning Deterministically in the Local World (Slide 27):}
+Because Alice's answer $V_{\text{Alice}}(a_i)$ cannot depend on Bob's question $b_j$ and vice versa, any deterministic local strategy would have to satisfy all four equations simultaneously:
+\[
+    V_{\text{Alice}}(a_1)V_{\text{Bob}}(b_1) = +1,\quad
+    V_{\text{Alice}}(a_1)V_{\text{Bob}}(b_2) = +1,\quad
+    V_{\text{Alice}}(a_2)V_{\text{Bob}}(b_1) = +1,\quad
+    V_{\text{Alice}}(a_2)V_{\text{Bob}}(b_2) = -1.
+\]
+Multiplying all four equations produces a positive LHS ($\prod V^2 = +1$) and a negative RHS ($-1$), proving deterministic success is impossible.
+
+% [Slide 28]
+\subsection{Optimal Classical vs.\ Quantum Winning Probabilities}
+
+Suppose the four question pairs are chosen uniformly at random (probability $1/4$ each). For any local (possibly randomized) strategy, the expectation values satisfy the Bell--CHSH bound $\langle a_1 b_1 \rangle + \langle a_1 b_2 \rangle + \langle a_2 b_1 \rangle - \langle a_2 b_2 \rangle \le 2$. Expressing each correlator in terms of agreement/disagreement probabilities:
+\[
+    \langle a_i b_j \rangle = (+1)\,p(a_i = b_j) + (-1)\,p(a_i \neq b_j) = p(a_i = b_j) - p(a_i \neq b_j).
+\]
+Using $p(a_i = b_j) + p(a_i \neq b_j) = 1$, we obtain
+\begin{align*}
+    \langle a_1 b_1 \rangle &= 2p(a_1 = b_1) - 1, &
+    \langle a_1 b_2 \rangle &= 2p(a_1 = b_2) - 1, \\
+    \langle a_2 b_1 \rangle &= 2p(a_2 = b_1) - 1, &
+    \langle a_2 b_2 \rangle &= 1 - 2p(a_2 \neq b_2).
+\end{align*}
+
+% [Slide 29]
+Substituting these into the Bell--CHSH inequality yields:
+\begin{align*}
+    2p(a_1=b_1) - 1 + 2p(a_1=b_2) - 1 + 2p(a_2=b_1) - 1 - \bigl(1 - 2p(a_2\neq b_2)\bigr) &\le 2 \\
+    \Longrightarrow\quad p(a_1=b_1) + p(a_1=b_2) + p(a_2=b_1) + p(a_2\neq b_2) &\le 3 \\
+    \Longrightarrow\quad P_{\text{win}}^{\text{classical}} = \frac{1}{4}\bigl[p(a_1=b_1) + p(a_1=b_2) + p(a_2=b_1) + p(a_2\neq b_2)\bigr] &\le \frac{3}{4} = 75\%.
+\end{align*}
+Hence $75\%$ is the optimal classical winning probability.
+
+% [Slide 30]
+\paragraph{Quantum Winning Strategy (Slide 30):}
+If Alice and Bob share the singlet state $\ket{\psi^-}$ and measure spin along unit vectors $\hat{a} \in \{\hat{a}_1, \hat{a}_2\}$ and $\hat{b} \in \{\hat{b}_1, \hat{b}_2\}$:
+\[
+    p(uu \mid \hat{a}, \hat{b}) = p(dd \mid \hat{a}, \hat{b}) = \frac{1}{4}(1 - \hat{a}\cdot\hat{b})
+    \;\implies\;
+    p(a = b) = \frac{1}{2}(1 - \hat{a}\cdot\hat{b}), \quad
+    p(a \neq b) = \frac{1}{2}(1 + \hat{a}\cdot\hat{b}).
+\]
+Choosing $\hat{a}_1 = (1,0)$, $\hat{a}_2 = (0,1)$, $\hat{b}_1 = \bigl(-\frac{1}{\sqrt{2}}, -\frac{1}{\sqrt{2}}\bigr)$, and $\hat{b}_2 = \bigl(-\frac{1}{\sqrt{2}}, \frac{1}{\sqrt{2}}\bigr)$ (so $\hat{a}_1\cdot\hat{b}_1 = \hat{a}_1\cdot\hat{b}_2 = \hat{a}_2\cdot\hat{b}_1 = -\frac{1}{\sqrt{2}}$ and $\hat{a}_2\cdot\hat{b}_2 = +\frac{1}{\sqrt{2}}$) gives
+\[
+    p(a_1=b_1) = p(a_1=b_2) = p(a_2=b_1) = p(a_2\neq b_2) = \frac{1}{2}\left(1 + \frac{1}{\sqrt{2}}\right),
+\]
+so the quantum winning probability is
+\[
+    P_{\text{win}}^{\text{quantum}} = \frac{1}{2}\left(1 + \frac{1}{\sqrt{2}}\right) \approx 0.853 \quad (85.3\%).
+\]
+
+% ============================================================================
+\section{Super-Quantum Correlations, PR Boxes, and Information Causality}
+
+% [Slide 31]
+\subsection{Deterministic Non-Local Boxes vs.\ the PR Box}
+
+Could nature allow a device (non-local box) that wins the CHSH game with $100\%$ probability? First, consider a \emph{deterministic} non-local correlation between Alice's box $A$ (inputs $a_1, a_2$) and Bob's box $B$ (inputs $b_1, b_2$):
+\begin{center}
+\begin{tabular}{cc|cc}
+\toprule
+\multicolumn{2}{c|}{Input} & \multicolumn{2}{c}{Output} \\
+$A$ & $B$ & $A$ & $B$ \\
+\midrule
+$a_1$ & $b_1$ & $+1$ & $+1$ \\
+$a_2$ & $b_1$ & $+1$ & $+1$ \\
+$a_1$ & $b_2$ & $+1$ & $+1$ \\
+$a_2$ & $b_2$ & $+1$ & $-1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+% [Slide 32]
+Look at the outputs when Bob inputs $b_2$ light-years away from Alice: if Alice inputs $a_1$ (``India won'') Bob immediately outputs $+1$, whereas if Alice inputs $a_2$ (``India lost'') Bob immediately outputs $-1$. Thus a deterministic CHSH box violates special relativity (instantaneous signaling).
+
+% [Slide 33]
+\begin{definition}[Popescu--Rohrlich (PR) Box (Slide 33)]
+One can construct a \emph{no-signaling} super-quantum correlation box (the \textbf{PR box}) by randomizing the marginal outputs uniformly while preserving the CHSH correlation:
+\begin{center}
+\begin{tabular}{cc|cc|c}
+\toprule
+\multicolumn{2}{c|}{Input} & \multicolumn{2}{c|}{Output} & Probability \\
+$A$ & $B$ & $A$ & $B$ & \\
+\midrule
+\multirow{2}{*}{$a_1$} & \multirow{2}{*}{$b_1$} & $+1$ & $+1$ & $1/2$ \\
+ & & $-1$ & $-1$ & $1/2$ \\
+\midrule
+\multirow{2}{*}{$a_2$} & \multirow{2}{*}{$b_1$} & $+1$ & $+1$ & $1/2$ \\
+ & & $-1$ & $-1$ & $1/2$ \\
+\midrule
+\multirow{2}{*}{$a_1$} & \multirow{2}{*}{$b_2$} & $+1$ & $+1$ & $1/2$ \\
+ & & $-1$ & $-1$ & $1/2$ \\
+\midrule
+\multirow{2}{*}{$a_2$} & \multirow{2}{*}{$b_2$} & $-1$ & $+1$ & $1/2$ \\
+ & & $+1$ & $-1$ & $1/2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $\frac{1}{4}\bigl[P_{a_1 b_1}(+1) + P_{a_1 b_2}(+1) + P_{a_2 b_1}(+1) + P_{a_2 b_2}(-1)\bigr] = 1$ (where $P_{a_i b_j}(\pm 1)$ is the probability that the product of outputs is $\pm 1$), and each party's marginal output is $50\%$ $+1$ and $50\%$ $-1$ independent of the other's input (no signaling). Yet such a correlation does not exist in nature!
+\end{definition}
+
+% [Slide 34]
+\subsection{The Information Causality Principle}
+
+Why does nature forbid the PR box even though it respects no-signaling? Consider the following communication task: Alice knows the outcomes ($W$ = win, $L$ = lose) of two independent matches (India vs.\ England, and India-Junior vs.\ Sri Lanka), requiring $2$ bits ($WW \to 00$, $WL \to 01$, $LW \to 10$, $LL \to 11$) to convey both results.
+
+% [Slide 35]
+Suppose Alice is allowed to send only \textbf{$1$ classical bit} to Bob, and Bob is asked to output \emph{either} the result of the $1$st match \emph{or} the result of the $2$nd match (but not both), chosen by Bob after Alice sends her $1$-bit message. The \textbf{Information Causality Principle} asserts that this task is impossible with only $1$ bit of classical communication (Bob cannot gain more than $1$ bit of accessible information).
+
+% [Slide 36]
+\paragraph{How a PR Box + $1$ Bit Violates Information Causality (Slides 36--37):}
+Suppose Alice and Bob share one PR box ($A_i, B_j$):
+\begin{itemize}
+    \item Alice inputs $A_1$ if the two match results are identical ($WW$ or $LL$), and $A_2$ if they differ ($WL$ or $LW$). Let her box output be $v(A_i) \in \{\pm 1\}$.
+    \item Alice sends $1$ classical bit $c$ to Bob: she sends $c = v(A_i)$ if $W$ appears first ($WW, WL$), and flips it to $c = -v(A_i)$ if $L$ appears first ($LL, LW$).
+    \item Bob inputs $B_1$ if he wants the $1$st match, or $B_2$ if he wants the $2$nd match, obtaining $v(B_j)$, and outputs $c \cdot v(B_j)$ ($+1 \to \text{Win}$, $-1 \to \text{Lost}$).
+\end{itemize}
+
+% [Slide 37]
+\begin{center}
+\small
+\begin{tabular}{cccccc}
+\toprule
+Match Results & Bob wants & Inputs & Box Outputs $(A, B)$ & Alice sends $c$ & Bob's answer $c \cdot v(B_j)$ \\
+\midrule
+\multirow{2}{*}{$WW$} & \multirow{2}{*}{Second ($B_2$)} & \multirow{2}{*}{$(A_1, B_2)$} & $(+1, +1)$ & $+1$ & $+1$ ($W$) \\
+ & & & $(-1, -1)$ & $-1$ & $+1$ ($W$) \\
+\midrule
+\multirow{2}{*}{$LL$} & \multirow{2}{*}{First ($B_1$)} & \multirow{2}{*}{$(A_1, B_1)$} & $(+1, +1)$ & $-1$ & $-1$ ($L$) \\
+ & & & $(-1, -1)$ & $+1$ & $-1$ ($L$) \\
+\midrule
+\multirow{2}{*}{$WL$} & \multirow{2}{*}{Second ($B_2$)} & \multirow{2}{*}{$(A_2, B_2)$} & $(+1, -1)$ & $+1$ & $-1$ ($L$) \\
+ & & & $(-1, +1)$ & $-1$ & $-1$ ($L$) \\
+\midrule
+\multirow{2}{*}{$LW$} & \multirow{2}{*}{First ($B_1$)} & \multirow{2}{*}{$(A_2, B_1)$} & $(+1, +1)$ & $-1$ & $-1$ ($L$) \\
+ & & & $(-1, -1)$ & $+1$ & $-1$ ($L$) \\
+\bottomrule
+\end{tabular}
+\end{center}
+(And similarly for all other combinations of match results and Bob's choice!) Because a PR box allows Bob to recover whichever of Alice's two bits he wishes using only $1$ classical bit of communication, PR boxes violate the Information Causality Principle---explaining why nature restricts quantum correlations to the Tsirelson bound.
+
+% ============================================================================
+\section{Three-Party GHZ Game and Communication Complexity Reduction}
+
+% [Slide 38]
+\subsection{The Three-Party GHZ Pseudotelepathy Game}
+
+Three players---Alice, Bob, and Charlie---cannot communicate after the game starts. Each receives a binary question ($a_1/a_2$ for Alice, $b_1/b_2$ for Bob, $c_1/c_2$ for Charlie) and outputs a value in $\{+1, -1\}$.
+
+% [Slide 39]
+\paragraph{Pattern of Questions and Winning Condition (Slide 39):}
+The referee promises that the input triple is one of the following four patterns, with required products:
+\begin{center}
+\begin{tabular}{cccc}
+\toprule
+Alice & Bob & Charlie & Winning Condition \\
+\midrule
+$a_1$ & $b_2$ & $c_2$ & $V_{\text{Alice}}(a_1) V_{\text{Bob}}(b_2) V_{\text{Charlie}}(c_2) = +1$ \\
+$a_2$ & $b_1$ & $c_2$ & $V_{\text{Alice}}(a_2) V_{\text{Bob}}(b_1) V_{\text{Charlie}}(c_2) = +1$ \\
+$a_2$ & $b_2$ & $c_1$ & $V_{\text{Alice}}(a_2) V_{\text{Bob}}(b_2) V_{\text{Charlie}}(c_1) = +1$ \\
+$a_1$ & $b_1$ & $c_1$ & $V_{\text{Alice}}(a_1) V_{\text{Bob}}(b_1) V_{\text{Charlie}}(c_1) = -1$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% [Slide 40]
+\paragraph{Classical Impossibility (Slide 40):}
+In the classical world, any deterministic local strategy assigns fixed values $V_{\text{Alice}}(a_i), V_{\text{Bob}}(b_j), V_{\text{Charlie}}(c_k) \in \{\pm 1\}$. Multiplying the four winning equations together forces $+1 = -1$, proving it is \emph{impossible} to win this game with certainty classically.
+
+% [Slide 41]
+\paragraph{Quantum $100\%$ Winning Strategy (Slides 41--42):}
+Alice, Bob, and Charlie share the three-particle GHZ state $\ket{\psi}_{\text{GHZ}} = \frac{1}{\sqrt{2}}(\ket{000} - \ket{111})$ (or equivalently $\frac{1}{\sqrt{2}}(\ket{000}+\ket{111})$ with sign conventions adjusted as in the $X/Y$ spin table below). Each player maps question $a_1, b_1, c_1$ to an $X$-spin measurement ($\sigma_x$) and question $a_2, b_2, c_2$ to a $Y$-spin measurement ($\sigma_y$), returning $+1$ for outcome ``up'' ($u$) and $-1$ for outcome ``down'' ($d$).
+
+For $\ket{\psi}_{\text{GHZ}} = \frac{1}{\sqrt{2}}(\ket{000}-\ket{111})$, the joint measurement probabilities are:
+\begin{center}
+\small
+\begin{tabular}{ccc|ccc|c}
+\toprule
+\multicolumn{3}{c|}{Measurement} & \multicolumn{3}{c|}{Result} & Probability \\
+1 & 2 & 3 & 1 & 2 & 3 & \\
+\midrule
+\multirow{4}{*}{$x$ / $y$ / $y$} & \multirow{4}{*}{$y$ / $x$ / $y$} & \multirow{4}{*}{$y$ / $y$ / $x$}
+  & $u$ & $u$ & $u$ & $1/4$ \\
+  & & & $d$ & $d$ & $u$ & $1/4$ \\
+  & & & $d$ & $u$ & $d$ & $1/4$ \\
+  & & & $u$ & $d$ & $d$ & $1/4$ \\
+\midrule
+\multirow{4}{*}{$x$} & \multirow{4}{*}{$x$} & \multirow{4}{*}{$x$}
+  & $d$ & $d$ & $d$ & $1/4$ \\
+  & & & $d$ & $u$ & $u$ & $1/4$ \\
+  & & & $u$ & $d$ & $u$ & $1/4$ \\
+  & & & $u$ & $u$ & $d$ & $1/4$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+% [Slide 42]
+In every run, the product of outcomes is $+1$ for $(x,y,y)$, $(y,x,y)$, and $(y,y,x)$, and $-1$ for $(x,x,x)$, giving a quantum winning probability of
+\[
+    P_{\text{win}}^{\text{quantum}} = \frac{1}{4}\bigl[P_{a_1 b_2 c_2}(+1) + P_{a_2 b_1 c_2}(+1) + P_{a_2 b_2 c_1}(+1) + P_{a_1 b_1 c_1}(-1)\bigr] = 1.
+\]
+
+% [Slide 43]
+\subsection{Quantum Correlation Reduces Communication Complexity}
+
+Alice, Bob, and Charlie receive $n$-bit strings $x, y, z \in \{0,1\}^n$ respectively, promised to satisfy the parity constraint
+\[
+    x_i + y_i + z_i \equiv 1 \pmod 2 \qquad \text{for all } i = 1, \dots, n,
+\]
+so $(x_i, y_i, z_i) \in \{(1,1,1),\,(1,0,0),\,(0,1,0),\,(0,0,1)\}$ at every position $i$. The task is for Alice to compute the distributed Boolean function
+\[
+    f(x,y,z) = x_1 y_1 z_1 \oplus x_2 y_2 z_2 \oplus \cdots \oplus x_n y_n z_n \pmod 2.
+\]
+
+% [Slide 44]
+\paragraph{Classical Communication Requirement (Slide 44):}
+For $n = 3$, it can be shown classically that more than $2$ bits of communication are necessary and $3$ bits suffice:
+\begin{itemize}
+    \item Let $r_A, r_B, r_C$ be the number of zeros in Alice's, Bob's, and Charlie's inputs, respectively.
+    \item At each index $i$, either $x_i y_i z_i = 1$ (zero $0$'s) or $x_i y_i z_i = 0$ (two $0$'s). Hence the total number of zeros across all three inputs is even: $r_A + r_B + r_C = 2k$, where $k$ is the number of terms in $x_1 y_1 z_1 + \cdots + x_n y_n z_n$ that equal $0$.
+    \item Therefore $f(x,y,z) = (n - k) \bmod 2$. To determine $k \bmod 2$, Alice needs $r_B$ and $r_C$.
+    \item For $n = 3$, $r_B, r_C \in \{0,1,2,3\}$ each take $2$ bits ($00, 01, 10, 11$). However, Charlie only needs to communicate $1$ bit (his first/most-significant bit), since Alice already knows $r_A$ and $r_B$ and can deduce the parity $r_C \equiv r_A + r_B \pmod 2$ from $r_A + r_B + r_C = 2k$ (even), uniquely determining $r_C$ with $3$ bits of communication in total.
+\end{itemize}
+
+% [Slide 45]
+\paragraph{Quantum Protocol Using Only $2$ Bits of Communication (Slides 45--46):}
+Alice, Bob, and Charlie pre-share $n$ copies of the $3$-qubit entangled state
+\[
+    \ket{\psi}^k_{ABC} = \frac{1}{2}\bigl(\ket{001} + \ket{010} + \ket{100} - \ket{111}\bigr), \qquad k = 1, 2, \dots, n.
+\]
+For each $i = 1, \dots, n$:
+\begin{itemize}
+    \item If Alice's $i$-th bit is $x_i = 1$, she measures her $i$-th qubit directly in the computational basis $\{\ket{0}, \ket{1}\}$ and records the outcome $s_i^A \in \{0,1\}$.
+    \item If $x_i = 0$, she first applies a Hadamard gate $H$ to her $i$-th qubit and then measures in $\{\ket{0}, \ket{1}\}$ to obtain $s_i^A \in \{0,1\}$.
+\end{itemize}
+Bob and Charlie follow the exact same local procedure on their qubits to obtain $s_i^B$ and $s_i^C$. Then:
+\begin{itemize}
+    \item Alice computes $S_A = \bigoplus_{i=1}^n s_i^A$.
+    \item Bob computes $S_B = \bigoplus_{i=1}^n s_i^B$ and sends this \textbf{$1$ bit} to Alice.
+    \item Charlie computes $S_C = \bigoplus_{i=1}^n s_i^C$ and sends this \textbf{$1$ bit} to Alice.
+    \item Alice outputs $S_A \oplus S_B \oplus S_C = f(x,y,z)$ (using only $2$ classical bits of communication for arbitrary $n$!).
+\end{itemize}
+
+% [Slide 46]
+\paragraph{Proof of Correctness (Slide 46):}
+We verify that $s_i^A \oplus s_i^B \oplus s_i^C = x_i y_i z_i$ for every $i$, checking the allowed triples $(x_i,y_i,z_i) \in \{(1,1,1), (0,0,1), (1,0,0), (0,1,0)\}$:
+\begin{itemize}
+    \item \textbf{Case $(x_i,y_i,z_i) = (1,1,1)$:} All three parties measure $\ket{\psi}^i_{ABC}$ directly in the computational basis. Every term in $\frac{1}{2}(\ket{001}+\ket{010}+\ket{100}-\ket{111})$ has odd parity, so $s_i^A \oplus s_i^B \oplus s_i^C = 1 = x_i y_i z_i$.
+    \item \textbf{Case $(x_i,y_i,z_i) = (0,0,1)$:} Alice and Bob apply $H$, transforming the state to
+    \[
+        (H \otimes H \otimes I)\ket{\psi}^i_{ABC} = \frac{1}{2}\bigl(\ket{011} + \ket{101} + \ket{000} - \ket{110}\bigr).
+    \]
+    Every computational-basis term in this state has even parity, so $s_i^A \oplus s_i^B \oplus s_i^C = 0 = x_i y_i z_i$.
+    \item \textbf{Cases $(1,0,0)$ and $(0,1,0)$:} By symmetry of $\ket{\psi}^i_{ABC}$ under permutation of the three qubits, $s_i^A \oplus s_i^B \oplus s_i^C = 0 = x_i y_i z_i$ holds in these two cases as well.
+\end{itemize}
+Summing modulo $2$ over all $i = 1, \dots, n$ yields
+\[
+    S_A \oplus S_B \oplus S_C
+    = \bigoplus_{i=1}^n s_i^A \oplus \bigoplus_{i=1}^n s_i^B \oplus \bigoplus_{i=1}^n s_i^C
+    = \bigoplus_{i=1}^n \bigl(s_i^A \oplus s_i^B \oplus s_i^C\bigr)
+    = \bigoplus_{i=1}^n x_i y_i z_i = f(x,y,z).
+\]
+
+\end{document}

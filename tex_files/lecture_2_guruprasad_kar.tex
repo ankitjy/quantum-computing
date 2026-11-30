@@ -1,0 +1,732 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Quantum Information Processing and Quantum Computation - Lecture 2},
+    pdfauthor={Guruprasad Kar}
+}
+
+% --- Self-contained Dirac & Quantum Information Macros ---
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\ketbra}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\op}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Sign}{Sign}
+\newcommand{\Hil}{\mathcal{H}}
+\newcommand{\vecn}{\hat{n}}
+\newcommand{\vecsig}{\vec{\sigma}}
+
+% --- Theorem & Box Environments ---
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{problem}{Problem}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newtcolorbox{keybox}[1][]{
+    colback=blue!3!white,
+    colframe=blue!55!black,
+    fonttitle=\bfseries,
+    breakable,
+    #1
+}
+
+\newtcolorbox{warnbox}[1][]{
+    colback=red!3!white,
+    colframe=red!60!black,
+    fonttitle=\bfseries,
+    breakable,
+    #1
+}
+
+\title{\textbf{Quantum Information Processing and Quantum Computation}\\
+\large Lecture Notes --- Part 2 (MTech-2020 QC)}
+\author{Prof.\ Guruprasad Kar}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================================
+% [Slide 1] Title Slide
+% ============================================================================
+\section{Determining an Unknown Qubit State}
+
+% [Slide 2]
+\subsection{Parametrizing a Pure Qubit State}
+
+The most general pure state of a qubit is
+\[
+    \ket{\psi} = a\ket{0} + b\ket{1},
+\]
+where $a, b \in \mathbb{C}$ satisfy $|a|^2 + |b|^2 = 1$. Writing the complex amplitudes in polar form,
+\[
+    a = r e^{i\theta_1}, \qquad b = s e^{i\theta_2} \qquad (r,s \ge 0,\ r^2 + s^2 = 1),
+\]
+we can factor out the overall phase:
+\[
+    \ket{\psi} = e^{i\theta_1}\bigl(r\ket{0} + s e^{i\theta}\ket{1}\bigr), \qquad \theta = \theta_2 - \theta_1.
+\]
+Because a global phase $e^{i\theta_1}$ has no observable physical effect (it can be ignored), any pure qubit state can be written as
+\[
+    \ket{\psi} = r\ket{0} + s e^{i\theta}\ket{1}, \qquad r^2 + s^2 = 1.
+\]
+\begin{keybox}
+To completely determine an unknown pure qubit state $\ket{\psi}$, one must determine \textbf{two real parameters}: $r$ (with $s = \sqrt{1-r^2}$) and $\theta$.
+\end{keybox}
+
+% [Slide 3]
+\subsection{Statistical Reconstruction via Ensemble Measurements}
+
+To determine an unknown state $\ket{\psi}$, one needs a large number of identically prepared copies of the same state and performs measurements in complementary bases:
+\begin{itemize}
+    \item \textbf{$\sigma_z$ measurement:}
+    \[
+        p(+1 \mid \sigma_z, \ket{\psi}) = |\braket{0}{\psi}|^2 = r^2,
+    \]
+    which determines $r$ (and hence $s = \sqrt{1 - r^2}$).
+    \item \textbf{$\sigma_x$ measurement:} Using $\ket{+} = \frac{1}{\sqrt{2}}(\ket{0}+\ket{1})$,
+    \begin{align*}
+        p(+1 \mid \sigma_x, \ket{\psi})
+        &= |\braket{+}{\psi}|^2 \\
+        &= \frac{1}{2}\bigl|\bigl(\bra{0} + \bra{1}\bigr)\bigl(r\ket{0} + s e^{i\theta}\ket{1}\bigr)\bigr|^2 \\
+        &= \frac{1}{2}|r + s e^{i\theta}|^2 = \frac{1}{2}\bigl(r^2 + s^2 + 2rs\cos\theta\bigr) \\
+        &= \frac{1}{2} + rs\cos\theta,
+    \end{align*}
+    which determines $\cos\theta$ (and measuring $\sigma_y$ resolves the sign of $\sin\theta$ if needed).
+\end{itemize}
+Hence, from the measurement statistics on many copies, one can determine the parameters of the unknown state.
+
+% ============================================================================
+% [Slide 4] Quantum Key Generation
+% ============================================================================
+\section{Quantum Key Generation (QKD)}
+
+% [Slide 5]
+\subsection{The Problem of Secrecy and Classical Cryptography}
+
+In the \emph{problem of secrecy}, Alice wishes to send a confidential message $M$ to Bob while an eavesdropper (Eve) can monitor the communication channel. In the \emph{art of cryptography}, Alice encrypts the plaintext $M$ using a shared secret key $K$ to produce ciphertext $C = E_K(M)$, transmits $C$ over a public channel, and Bob decrypts $M = D_K(C)$ using the same key $K$.
+
+% [Slide 6]
+\begin{example}[One-Time Pad via Bitwise XOR, Slide 6]
+Alice and Bob share a secret $7$-bit key $K = 1100101$. To send the message $M = 1010110$:
+\begin{itemize}
+    \item \textbf{Encryption (Alice):} $C = M \oplus K = 1010110 \oplus 1100101 = 0110011$.
+    \item \textbf{Decryption (Bob):} $M = C \oplus K = 0110011 \oplus 1100101 = 1010110$.
+\end{itemize}
+Eve intercepts $C$ on the public channel, but without knowing $K$ she cannot recover $M$.
+\end{example}
+
+This raises the central \emph{key distribution problem}:
+\begin{itemize}
+    \item How can Alice and Bob generate a shared secret key when they are far apart?
+    \item \textbf{Classical laws} provide no unconditional solution (classical signals can be passively copied without disturbance).
+    \item \textbf{Quantum laws} provide an unconditionally secure key distribution protocol.
+\end{itemize}
+
+% [Slide 7]
+\subsection{The BB84 Key Generation Protocol}
+
+In the Bennett--Brassard 1984 (\textbf{BB84}) protocol, Alice and Bob are connected by both a \emph{quantum channel} (which Eve can access) and an authenticated public \emph{classical channel} (which Eve can listen to, but not alter):
+\begin{enumerate}
+    \item \textbf{Step 1 (Quantum transmission, Slide 7):} Alice randomly chooses one of the four qubit states
+    \[
+        \{\ket{0}\ (\uparrow),\; \ket{1}\ (\downarrow),\; \ket{0_x}\ (\rightarrow),\; \ket{1_x}\ (\leftarrow)\}
+    \]
+    and sends the qubits to Bob one by one over the quantum channel. For each arriving qubit, Bob randomly chooses one of the two spin measurements $\sigma_z$ or $\sigma_x$ and records both his basis choice and his measurement outcome.
+    % [Slide 8]
+    \item \textbf{Step 2 (Basis announcement, Slide 8):} Over the public classical channel, Alice announces the preparation basis ($\sigma_z$ or $\sigma_x$) for each qubit, \emph{not} the state/result (up or down).
+    \item \textbf{Step 3 (Sifting):} Bob discards all rounds in which his measurement basis did not match Alice's preparation basis, and informs Alice which positions to keep.
+    \item \textbf{Step 4 (Bit assignment):} On the remaining matching-basis positions, Alice and Bob assign bits according to the convention
+    \[
+        \bigl(\ket{0}\text{ or }\ket{0_x}\bigr) \;\longrightarrow\; 0, \qquad
+        \bigl(\ket{1}\text{ or }\ket{1_x}\bigr) \;\longrightarrow\; 1,
+    \]
+    generating their shared raw key.
+\end{enumerate}
+
+% [Slide 9]
+\begin{example}[Worked BB84 Run, Slide 9]
+Suppose Alice sends $9$ qubits and Bob measures randomly in $\sigma_z$ or $\sigma_x$:
+\begin{center}
+\small
+\begin{tabular}{lccccccccc}
+\toprule
+Round & 1 & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9 \\
+\midrule
+Alice sends & $\ket{0}$ ($\uparrow$) & $\ket{1_x}$ ($\leftarrow$) & $\ket{0_x}$ ($\rightarrow$) & $\ket{1}$ ($\downarrow$) & $\ket{0_x}$ ($\rightarrow$) & $\ket{1}$ ($\downarrow$) & $\ket{0}$ ($\uparrow$) & $\ket{1}$ ($\downarrow$) & $\ket{0_x}$ ($\rightarrow$) \\
+Bob measures & $\sigma_z$ & $\sigma_x$ & $\sigma_z$ & $\sigma_x$ & $\sigma_x$ & $\sigma_z$ & $\sigma_z$ & $\sigma_x$ & $\sigma_x$ \\
+Accepted/Discarded & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ \\
+Results (up/down) & $u$ & $d$ & --- & --- & $u$ & $d$ & $u$ & --- & $u$ \\
+Bit assignment & $0$ & $1$ & --- & --- & $0$ & $1$ & $0$ & --- & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the generated sifted key is \texttt{010100}.
+\end{example}
+
+% [Slide 10]
+\paragraph{Constraints on Eve and Eavesdropper Detection (Slides 10--11).}
+Eve's aim is to learn the key without being detected:
+\begin{itemize}
+    \item In the \emph{classical world}, in principle, every distinct state can be learned or copied without disturbing it.
+    \item In the \emph{quantum world}, non-orthogonal states cannot be cloned, and information about an unknown state can only be gained through measurement---which causes state collapse.
+\end{itemize}
+
+% [Slide 11]
+To detect Eve, Alice and Bob publicly compare a random subset of their sifted key bits. Consider the case where Alice sent $\ket{0}$ ($\uparrow$) and Bob measures $\sigma_z$:
+\begin{center}
+\begin{tabular}{cccccc}
+\toprule
+Alice & Eve measures & Eve's result & Post-measurement state & Bob ($\sigma_z$) & Outcome / Status \\
+\midrule
+$\ket{0}$ & $\sigma_z$ & $+1$ & $\ket{0}$ & $+1$ & Eve gains bit, undetected \\
+\midrule
+\multirow{4}{*}{$\ket{0}$} & \multirow{4}{*}{$\sigma_x$} & \multirow{2}{*}{$+1$ ($50\%$)} & \multirow{2}{*}{$\ket{0_x}$} & $+1$ ($50\%$) & No gain, no detection \\
+ & & & & $-1$ ($50\%$) & \textbf{Eve detected} \\
+ & & \multirow{2}{*}{$-1$ ($50\%$)} & \multirow{2}{*}{$\ket{1_x}$} & $+1$ ($50\%$) & No gain, no detection \\
+ & & & & $-1$ ($50\%$) & \textbf{Eve detected} \\
+\bottomrule
+\end{tabular}
+\end{center}
+Because Eve does not know Alice's basis in advance, she chooses the wrong basis $50\%$ of the time and induces a $50\%$ error rate in those rounds (a $25\%$ overall discrepancy rate in the test sample). Thus, the measurement collapse law of quantum mechanics enables Alice and Bob to detect the eavesdropper.
+
+% [Slide 12]
+\subsection{The BBM92 (Entanglement-Based) Key Generation Protocol}
+
+In the Bennett--Brassard--Mermin (\textbf{BBM}) protocol, Alice and Bob share pairs of qubits in the maximally entangled Bell state
+\[
+    \ket{\phi^+}_{AB} = \frac{1}{\sqrt{2}}\bigl(\ket{00} + \ket{11}\bigr) = \frac{1}{\sqrt{2}}\bigl(\ket{++} + \ket{--}\bigr).
+\]
+\begin{enumerate}
+    \item For each shared pair, Alice and Bob independently choose a spin observable at random from $\{\sigma_x, \sigma_z\}$ and record both their choice and their outcome.
+    \item They publicly announce their basis choices (not their outcomes) and discard all rounds in which their bases do not match.
+    \item On the matching rounds, they generate the secret key using the encoding
+    \[
+        (\ket{0}, \ket{+}) \;\longrightarrow\; 0 \qquad\text{and}\qquad (\ket{1}, \ket{-}) \;\longrightarrow\; 1.
+    \]
+\end{enumerate}
+
+% [Slide 13]
+\paragraph{Security Analysis When Eve Supplies the Entangled States (Slides 13--17).}
+Consider the most favorable scenario for Eve: \emph{Eve herself is the supplier of the Bell states}.
+% [Slide 14]
+To verify that the supplier actually sent genuine Bell states, Alice and Bob check two conditions on a random test sample:
+\begin{enumerate}
+    \item When Alice and Bob select the same measurement basis ($\sigma_z$ or $\sigma_x$), their measurement outcomes are perfectly correlated.
+    \item For both measurement bases, the individual outcomes are completely random ($50\%$ each).
+\end{enumerate}
+To try to learn the secret key, Eve prepares a general purified $3$-party state correlating her ancilla system $E$ with Alice and Bob's qubits $A, B$:
+\[
+    \ket{\psi}_{ABE} = c_{00}\ket{00}_{AB}\ket{\phi_{00}}_E + c_{01}\ket{01}_{AB}\ket{\phi_{01}}_E + c_{10}\ket{10}_{AB}\ket{\phi_{10}}_E + c_{11}\ket{11}_{AB}\ket{\phi_{11}}_E.
+\]
+% [Slide 15]
+\begin{itemize}
+    \item \textbf{Enforcing $\sigma_z$ correlations:} Perfect correlation of $\sigma_z$ measurements forbids the anti-correlated terms $\ket{01}_{AB}$ and $\ket{10}_{AB}$, forcing $c_{01} = c_{10} = 0$:
+    \[
+        \ket{\psi}_{ABE} = c_{00}\ket{00}_{AB}\ket{\phi_{00}}_E + c_{11}\ket{11}_{AB}\ket{\phi_{11}}_E.
+    \]
+    \item \textbf{Enforcing complete randomness:} Equal probability for $\ket{00}$ and $\ket{11}$ requires $|c_{00}| = |c_{11}| = \frac{1}{\sqrt{2}}$ (absorbing any phases into $\ket{\phi_{00}}_E, \ket{\phi_{11}}_E$):
+    \[
+        \ket{\psi}_{ABE} = \frac{1}{\sqrt{2}}\ket{00}_{AB}\ket{\phi_{00}}_E + \frac{1}{\sqrt{2}}\ket{11}_{AB}\ket{\phi_{11}}_E.
+    \]
+\end{itemize}
+
+% [Slide 16]
+\begin{itemize}
+    \item \textbf{Enforcing $\sigma_x$ correlations:} Rewriting $\ket{0} = \frac{1}{\sqrt{2}}(\ket{+}+\ket{-})$ and $\ket{1} = \frac{1}{\sqrt{2}}(\ket{+}-\ket{-})$ for both $A$ and $B$:
+    \begin{align*}
+        \ket{\psi}_{ABE}
+        &= \frac{1}{2\sqrt{2}}\ket{++}_{AB}\bigl(\ket{\phi_{00}}_E + \ket{\phi_{11}}_E\bigr)
+         + \frac{1}{2\sqrt{2}}\ket{+-}_{AB}\bigl(\ket{\phi_{00}}_E - \ket{\phi_{11}}_E\bigr) \\
+        &\quad + \frac{1}{2\sqrt{2}}\ket{-+}_{AB}\bigl(\ket{\phi_{00}}_E - \ket{\phi_{11}}_E\bigr)
+         + \frac{1}{2\sqrt{2}}\ket{--}_{AB}\bigl(\ket{\phi_{00}}_E + \ket{\phi_{11}}_E\bigr).
+    \end{align*}
+    % [Slide 17]
+    For $\sigma_x$ outcomes to also be perfectly correlated (so $\ket{+-}_{AB}$ and $\ket{-+}_{AB}$ have zero amplitude), the following condition must hold:
+    \[
+        \ket{\phi_{00}}_E = \ket{\phi_{11}}_E.
+    \]
+    Substituting this back yields
+    \[
+        \ket{\psi}_{ABE}
+        = \frac{1}{2\sqrt{2}}\ket{++}_{AB}\bigl(2\ket{\phi_{00}}_E\bigr) + \frac{1}{2\sqrt{2}}\ket{--}_{AB}\bigl(2\ket{\phi_{00}}_E\bigr)
+        = \frac{1}{\sqrt{2}}\bigl(\ket{++}_{AB} + \ket{--}_{AB}\bigr)\otimes \ket{\phi_{00}}_E.
+    \]
+\end{itemize}
+\begin{keybox}
+To pass Alice and Bob's correlation checks in both complementary bases, the eavesdropper's state $\ket{\phi_{00}}_E$ must factorize completely from Alice and Bob's Bell pair $\ket{\phi^+}_{AB}$. Hence Eve remains completely uncorrelated with Alice and Bob and gains zero information about the key.
+\end{keybox}
+
+% ============================================================================
+% [Slide 18] Quantum Computation
+% ============================================================================
+\section{Quantum Computation Primitives}
+
+% [Slide 19]
+\subsection{Single- and Multi-Qubit Hadamard Transforms}
+
+For a single qubit $x \in \{0,1\}$, the Hadamard gate acts as
+\[
+    H\ket{0} = \frac{1}{\sqrt{2}}(\ket{0}+\ket{1}), \qquad
+    H\ket{1} = \frac{1}{\sqrt{2}}(\ket{0}-\ket{1}),
+\]
+which can be written compactly as
+\[
+    H\ket{x} = \frac{1}{\sqrt{2}}\bigl(\ket{0} + (-1)^x\ket{1}\bigr) = \frac{1}{\sqrt{2}}\sum_{z \in \{0,1\}} (-1)^{xz}\ket{z}.
+\]
+Thus $H$ encodes bit information $x$ into a relative phase, and since $H^2 = I$, applying $H$ again decodes the phase back into the bit $\ket{x}$:
+\[
+    \ket{x} \xrightarrow{\;H\;} \frac{1}{\sqrt{2}}\sum_{z\in\{0,1\}}(-1)^{xz}\ket{z} \xrightarrow{\;H\;} \ket{x}.
+\]
+
+% [Slide 20]
+\paragraph{Multi-Qubit Hadamard Gate (Slide 20).}
+Acting on $n$ qubits initialized in $\ket{0}^{\otimes n}$ produces the uniform superposition over all $2^n$ bit strings:
+\[
+    H^{\otimes n}\ket{0}^{\otimes n} = \frac{1}{\sqrt{2}}(\ket{0}+\ket{1}) \otimes \cdots \otimes \frac{1}{\sqrt{2}}(\ket{0}+\ket{1}) = \frac{1}{\sqrt{2^n}}\sum_{x \in \{0,1\}^n} \ket{x}.
+\]
+For an arbitrary $n$-bit basis state $\ket{x} = \ket{x_1}\ket{x_2}\cdots\ket{x_n}$ with $x_i \in \{0,1\}$:
+\begin{align*}
+    H^{\otimes n}\ket{x}
+    &= H\ket{x_1} \otimes H\ket{x_2} \otimes \cdots \otimes H\ket{x_n} \\
+    &= \frac{1}{\sqrt{2^n}}\sum_{z_1\in\{0,1\}} (-1)^{x_1 z_1}\ket{z_1}
+       \sum_{z_2\in\{0,1\}} (-1)^{x_2 z_2}\ket{z_2} \cdots
+       \sum_{z_n\in\{0,1\}} (-1)^{x_n z_n}\ket{z_n} \\
+    &= \frac{1}{\sqrt{2^n}}\sum_{z_1,\dots,z_n \in \{0,1\}} (-1)^{x_1 z_1 + x_2 z_2 + \cdots + x_n z_n} \ket{z_1}\ket{z_2}\cdots\ket{z_n} \\
+    &= \frac{1}{\sqrt{2^n}}\sum_{z \in \{0,1\}^n} (-1)^{x \cdot z} \ket{z},
+\end{align*}
+where $x \cdot z = x_1 z_1 \oplus x_2 z_2 \oplus \cdots \oplus x_n z_n \pmod 2$.
+
+% [Slide 21]
+\subsection{Modelling Quantum Computation and Quantum Parallelism}
+
+To evaluate a classical function $x_i \mapsto f(x_i)$ quantum mechanically, we encode inputs $x_i \to \ket{\alpha_i}$ on system $S_1$ and outputs $f(x_i) \to \ket{\beta_i}$ on system $S_2$, and implement a reversible unitary transformation $U_f$ such that
+\[
+    U_f\ket{\alpha_i}\ket{\beta} = \ket{\alpha_i}\ket{\beta_i}.
+\]
+
+% [Slide 22]
+\paragraph{Quantum Parallelism (Slide 22).}
+Applying $U_f$ to an equal superposition $\frac{1}{\sqrt{n}}\sum_{i=1}^n \ket{\alpha_i}$ together with $\ket{\beta}$ yields
+\[
+    U_f\!\left(\frac{1}{\sqrt{n}}\sum_{i=1}^n \ket{\alpha_i}\ket{\beta}\right)
+    = \frac{1}{\sqrt{n}}\sum_{i=1}^n \ket{\alpha_i}\ket{\beta_i}
+    = \frac{1}{\sqrt{n}}\sum_{i=1}^n \ket{x_i}\ket{f(x_i)}.
+\]
+Although the function $f$ has been evaluated at all $n$ inputs simultaneously in a single step, a direct measurement collapses the superposition to just one random pair $(x_i, f(x_i))$, yielding no advantage on its own without interference.
+
+% [Slide 23]
+\subsection{Phase Kickback Mechanism}
+
+Consider a Boolean function $f : \{0,1\}^n \to \{0,1\}$ implemented by the reversible oracle
+\[
+    U_f\ket{x}\ket{y} = \ket{x}\ket{y \oplus f(x)}, \qquad x \in \{0,1\}^n,\ y \in \{0,1\}.
+\]
+\begin{center}
+\begin{tikzpicture}[thick]
+    \draw (0,0.9) node[left] {$\ket{x}$} -- (1.2,0.9);
+    \draw (0,1.0) -- (1.2,1.0);
+    \draw (0,0.8) -- (1.2,0.8);
+    \draw (0,0) node[left] {$\ket{y}$} -- (1.2,0);
+    \node[draw, fill=yellow!35, minimum width=1.1cm, minimum height=1.5cm] (uf) at (1.75,0.45) {$U_f$};
+    \draw (2.3,0.9) -- (3.5,0.9) node[right] {$\ket{x}$};
+    \draw (2.3,1.0) -- (3.5,1.0);
+    \draw (2.3,0.8) -- (3.5,0.8);
+    \draw (2.3,0) -- (3.5,0) node[right] {$\ket{y \oplus f(x)}$};
+\end{tikzpicture}
+\end{center}
+
+% [Slide 24]
+Now prepare the target qubit in $\ket{-} = H\ket{1} = \frac{1}{\sqrt{2}}(\ket{0}-\ket{1})$:
+\begin{itemize}
+    \item \textbf{For $f(x) = 0$:}
+    \[
+        U_f\ket{x}\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr)
+        = \frac{1}{\sqrt{2}}\bigl(\ket{x}\ket{0\oplus 0} - \ket{x}\ket{1\oplus 0}\bigr)
+        = \ket{x}\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr)
+        = (-1)^{f(x)}\ket{x}\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr).
+    \]
+    \item \textbf{For $f(x) = 1$:}
+    \[
+        U_f\ket{x}\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr)
+        = \frac{1}{\sqrt{2}}\bigl(\ket{x}\ket{0\oplus 1} - \ket{x}\ket{1\oplus 1}\bigr)
+        = \ket{x}\frac{1}{\sqrt{2}}\bigl(\ket{1}-\ket{0}\bigr)
+        = (-1)^{f(x)}\ket{x}\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr).
+    \]
+\end{itemize}
+
+% [Slide 25]
+By linearity, applying $U_f$ to a superposition of input states $\sum_i c_i \ket{x_i}$ with target $\ket{-} = H\ket{1}$ kicks the function value back into the phase of the first register while leaving the target qubit unentangled in $\ket{-}$:
+\[
+    \left(\sum_i c_i \ket{x_i}\right) \otimes \frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr)
+    \xrightarrow{\;U_f\;}
+    \left(\sum_i (-1)^{f(x_i)} c_i \ket{x_i}\right) \otimes \frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr).
+\]
+Quantum algorithms exploit (1) this phase kickback on superpositions together with (2) the Hadamard gate's ability to convert bit values into phase information and back.
+
+% ============================================================================
+\section{Foundational Quantum Oracle Algorithms}
+
+% [Slide 26]
+\subsection{Deutsch's Algorithm}
+
+Consider a Boolean function $f : \{0,1\} \to \{0,1\}$. There are four possible functions, falling into two classes:
+\begin{itemize}
+    \item[(a)] \textbf{Constant} ($f(1) = f(0)$): either $f(0)=f(1)=0$ or $f(0)=f(1)=1$.
+    \item[(b)] \textbf{Balanced} ($f(1) \neq f(0)$): either $(f(0)=0, f(1)=1)$ or $(f(0)=1, f(1)=0)$.
+\end{itemize}
+Classically, determining whether $f$ is constant or balanced requires evaluating $f$ at both inputs ($2$ queries).
+
+% [Slide 27]
+\paragraph{Quantum Protocol (Slides 27--28):}
+\begin{center}
+\begin{tikzpicture}[thick]
+    \draw (0,1) node[left] {$\ket{0}$} -- (0.8,1);
+    \node[draw, fill=cyan!25, minimum size=0.6cm] (h1) at (1.1,1) {$H$};
+    \draw (1.4,1) -- (2.2,1);
+    \draw (0,0) node[left] {$\ket{1}$} -- (0.8,0);
+    \node[draw, fill=cyan!25, minimum size=0.6cm] (h2) at (1.1,0) {$H$};
+    \draw (1.4,0) -- (2.2,0);
+    \node[draw, fill=yellow!35, minimum width=0.9cm, minimum height=1.6cm] (uf) at (2.65,0.5) {$U_f$};
+    \draw (3.1,1) -- (3.9,1);
+    \node[draw, fill=cyan!25, minimum size=0.6cm] (h3) at (4.2,1) {$H$};
+    \draw (4.5,1) -- (5.5,1) node[right] {Measure $\sigma_z$};
+    \draw (3.1,0) -- (5.2,0) -- (5.2,-0.25);
+\end{tikzpicture}
+\end{center}
+% [Slide 28]
+Tracing the state step by step:
+\[
+    \ket{0}\ket{1}
+    \xrightarrow{H\otimes H} \frac{1}{\sqrt{2}}\bigl(\ket{0}+\ket{1}\bigr)\otimes\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr)
+    \xrightarrow{\;U_f\;} \frac{1}{\sqrt{2}}\Bigl((-1)^{f(0)}\ket{0} + (-1)^{f(1)}\ket{1}\Bigr)\otimes\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr).
+\]
+Up to an overall sign $(-1)^{f(0)}$, the first qubit is:
+\begin{itemize}
+    \item If $f$ is \textbf{constant} ($f(0)=f(1)$): $\pm\frac{1}{\sqrt{2}}(\ket{0}+\ket{1}) \xrightarrow{H} \pm\ket{0}$ (result: $\uparrow$ / $0$ with certainty).
+    \item If $f$ is \textbf{balanced} ($f(0)\neq f(1)$): $\pm\frac{1}{\sqrt{2}}(\ket{0}-\ket{1}) \xrightarrow{H} \pm\ket{1}$ (result: $\downarrow$ / $1$ with certainty).
+\end{itemize}
+Because these two states are orthogonal, a single query to $U_f$ followed by $H$ and a $\sigma_z$ measurement distinguishes constant from balanced with $100\%$ certainty.
+
+% [Slide 29]
+\subsection{The Deutsch--Jozsa Algorithm}
+
+Now consider $f : \{0,1\}^n \to \{0,1\}$ promised to be either \emph{constant} (same output for all $2^n$ inputs) or \emph{balanced} ($f(x)=0$ for exactly half of the $2^n$ inputs and $f(x)=1$ for the other half).
+
+\begin{center}
+\begin{tikzpicture}[thick]
+    \draw (0,1) node[left] {$\ket{00\dots 0}$} -- (1.0,1);
+    \node[draw, fill=cyan!25, minimum width=0.9cm, minimum height=0.65cm] (h1) at (1.45,1) {$H^{\otimes n}$};
+    \draw (1.9,1) -- (2.7,1);
+    \draw (0,0) node[left] {$\ket{1}$} -- (1.1,0);
+    \node[draw, fill=cyan!25, minimum size=0.6cm] (h2) at (1.45,0) {$H$};
+    \draw (1.8,0) -- (2.7,0);
+    \node[draw, fill=yellow!35, minimum width=0.9cm, minimum height=1.6cm] (uf) at (3.15,0.5) {$U_f$};
+    \draw (3.6,1) -- (4.3,1);
+    \node[draw, fill=cyan!25, minimum width=0.9cm, minimum height=0.65cm] (h3) at (4.75,1) {$H^{\otimes n}$};
+    \draw (5.2,1) -- (6.2,1) node[right] {Measure};
+    \draw (3.6,0) -- (5.8,0) -- (5.8,-0.25);
+\end{tikzpicture}
+\end{center}
+
+% [Slide 30]
+\paragraph{Derivation (Slide 30):}
+\begin{align*}
+    \ket{0}^{\otimes n}\ket{1}
+    &\xrightarrow{H^{\otimes n}\otimes H} \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1} \ket{x}\otimes\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr) \\
+    &\xrightarrow{\;U_f\;} \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1} (-1)^{f(x)}\ket{x}\otimes\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr) \qquad (\text{discard target qubit}) \\
+    &\xrightarrow{H^{\otimes n}} \frac{1}{2^n}\sum_{x=0}^{2^n-1}\sum_{z=0}^{2^n-1} (-1)^{f(x)}(-1)^{x\cdot z}\ket{z}.
+\end{align*}
+Consider the coefficient (amplitude) of the all-zero state $\ket{00\dots 0}$ (setting $z = 0$):
+\[
+    \alpha_{00\dots 0} = \frac{1}{2^n}\sum_{x=0}^{2^n-1} (-1)^{f(x)}.
+\]
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Quantity & $f$ is constant & $f$ is balanced \\
+\midrule
+Coefficient of $\ket{00\dots 0}$ & $+1$ or $-1$ & $0$ \\
+Probability for all spins up ($\ket{00\dots 0}$) & $1$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus a single query decides whether $f$ is constant (all spins up) or balanced (at least one spin is not up), whereas classically $2^{n-1}+1$ queries are needed in the worst case.
+
+% [Slide 31]
+\subsection{The Bernstein--Vazirani Problem}
+
+Given a hidden $n$-bit string $a \in \{0,1\}^n$ and oracle access to
+\[
+    f_a(x) = x \cdot a \pmod 2, \qquad x \in \{0,1\}^n,
+\]
+the task is to determine $a$. Using the exact same circuit as Deutsch--Jozsa:
+\begin{align*}
+    \ket{0}^{\otimes n}\ket{1}
+    &\xrightarrow{H^{\otimes n}\otimes H} \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}\ket{x}\otimes\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr) \\
+    &\xrightarrow{\;U_f\;} \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}(-1)^{f_a(x)}\ket{x}\otimes\frac{1}{\sqrt{2}}\bigl(\ket{0}-\ket{1}\bigr) \\
+    &\;\longrightarrow\; \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}(-1)^{x\cdot a}\ket{x}
+    \xrightarrow{\;H^{\otimes n}\;} \ket{a}.
+\end{align*}
+Measuring the first register yields $a$ deterministically in \textbf{one} query (compared to $n$ queries classically).
+
+% [Slide 32]
+\subsection{Simon's Algorithm}
+
+Consider a two-to-one function $f : \{0,1\}^n \to \{0,1\}^n$ promised to have a hidden $n$-bit period $a \in \{0,1\}^n \setminus \{0^n\}$ such that
+\[
+    f(x) = f(y) \quad\Longleftrightarrow\quad y = x \oplus a,
+\]
+where for $x = x_1x_2\dots x_n$ and $a = a_1a_2\dots a_n$, $x\oplus a = (x_1\oplus a_1)(x_2\oplus a_2)\dots(x_n\oplus a_n)$ and $x\cdot a = (x_1 a_1)\oplus(x_2 a_2)\oplus\cdots\oplus(x_n a_n)$.
+The problem is to find $a$. In classical computation, this is an exponentially hard problem ($\Omega(2^{n/2})$ queries).
+
+% [Slide 33]
+\paragraph{Quantum Algorithm (Slides 33--35):}
+Initialize two $n$-qubit registers in $\ket{0\dots 0}\ket{0\dots 0}$, apply $H^{\otimes n}$ to the first register, apply the oracle $U_f\ket{x}\ket{0} = \ket{x}\ket{f(x)}$, apply $H^{\otimes n}$ to the first register, and measure both registers:
+\[
+    \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}\ket{x}\ket{0}
+    \xrightarrow{\;U_f\;} \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1}\ket{x}\ket{f(x)}.
+\]
+Grouping the preimage pairs $\{x_i, x_i \oplus a\}$ that map to the same $f(x_i)$:
+\[
+    \frac{1}{\sqrt{2^n}}\Bigl[\bigl(\ket{x_0}+\ket{x_0\oplus a}\bigr)\ket{f(x_0)} + \bigl(\ket{x_1}+\ket{x_1\oplus a}\bigr)\ket{f(x_1)} + \cdots\Bigr].
+\]
+% [Slide 34]
+Measuring the second register yields some value $\ket{f(x_i)}$ and collapses the first register to
+\[
+    \frac{1}{\sqrt{2}}\bigl(\ket{x_i} + \ket{x_i \oplus a}\bigr).
+\]
+Applying $H^{\otimes n}$ to the first register gives
+\[
+    \frac{1}{\sqrt{2}}\bigl(\ket{x_i} + \ket{x_i \oplus a}\bigr)
+    \xrightarrow{\;H^{\otimes n}\;}
+    \frac{1}{\sqrt{2^{n+1}}}\sum_{y=0}^{2^n-1} \Bigl[(-1)^{x_i\cdot y} + (-1)^{(x_i \oplus a)\cdot y}\Bigr]\ket{y}.
+\]
+% [Slide 35]
+Analyze the interference coefficient $(-1)^{x_i\cdot y} + (-1)^{(x_i\oplus a)\cdot y} = (-1)^{x_i\cdot y}\bigl[1 + (-1)^{a\cdot y}\bigr]$:
+\begin{enumerate}
+    \item[(a)] For $a \cdot y = 1$: $(-1)^{x_i\cdot y} + (-1)^{(x_i\cdot y) \oplus 1} = 0$ (destructive interference).
+    \item[(b)] For $a \cdot y = 0$: $(-1)^{x_i\cdot y} + (-1)^{(x_i\cdot y) \oplus 0} = 2(-1)^{x_i\cdot y}$.
+\end{enumerate}
+Hence the state simplifies to
+\[
+    \frac{1}{\sqrt{2^{n-1}}}\sum_{a\cdot y = 0} (-1)^{x_i\cdot y}\ket{y}.
+\]
+Measuring the first register returns a random string $y$ satisfying $a \cdot y = 0 \pmod 2$. Repeating the process $O(n)$ times yields $n-1$ linearly independent equations
+\[
+    a \cdot y_1 = 0,\quad a \cdot y_2 = 0,\quad \dots,\quad a \cdot y_n = 0 \pmod 2,
+\]
+from which $a$ is determined efficiently via Gaussian elimination over $\mathbb{F}_2$.
+
+% ============================================================================
+\section{Grover's Quantum Search Algorithm}
+
+% [Slide 36]
+\subsection{Problem Formulation and Grover's Operator}
+
+Consider an unstructured search problem represented by a function $f : \{0,1\}^n \to \{0,1\}$ (on $N = 2^n$ items) with a unique marked item $x_k$:
+\[
+    f(x) = \begin{cases} 1 & \text{for } x = x_k, \\ 0 & \text{for } x \neq x_k. \end{cases}
+\]
+The task is to find $x_k$.
+
+% [Slide 37]
+\paragraph{Understanding Grover's Diffusion Operation (Slide 37).}
+Define an $n$-qubit unitary operator $U_0$ on the computational basis by
+\[
+    U_0\ket{0} = \ket{0}, \qquad U_0\ket{x} = -\ket{x} \quad (x \neq 0),
+\]
+where $\ket{0} \equiv \ket{0}^{\otimes n}$ and $H \equiv H^{\otimes n}$. Let $\ket{\psi} = H\ket{0}$. Then the unitary $H U_0 H$ acts as follows:
+\begin{itemize}
+    \item On $\ket{\psi} = H\ket{0}$: $H U_0 H \ket{\psi} = H U_0 \ket{0} = H\ket{0} = \ket{\psi}$.
+    \item On the subspace orthogonal to $H\ket{0}$, which is spanned by the collection of orthogonal vectors $\{H\ket{x} : x \neq 0\}$:
+    \[
+        H U_0 H \bigl(H\ket{x}\bigr) = H U_0 \ket{x} = -H\ket{x} \qquad (x \neq 0).
+    \]
+\end{itemize}
+
+% [Slide 38]
+\begin{definition}[Grover Iterate $G$, Slide 38]
+Grover's operator $G$ consists of two steps:
+\begin{enumerate}
+    \item The oracle phase-kickback operator $U_f\ket{x} = (-1)^{f(x)}\ket{x}$.
+    \item The diffusion operator $H U_0 H$ (also called inversion about the mean).
+\end{enumerate}
+Thus $G = H U_0 H U_f$. Grover's algorithm starts from $\ket{0}^{\otimes n}$, applies $H^{\otimes n}$, applies $G$ repeatedly $k = O(\sqrt{N})$ times, and measures in the computational basis:
+\begin{center}
+\begin{tikzpicture}[thick]
+    \draw (0,0) node[left] {$\ket{0}^{\otimes n}$} -- (0.7,0);
+    \node[draw, fill=cyan!25, minimum size=0.6cm] (h) at (1.05,0) {$H^{\otimes n}$};
+    \draw (1.4,0) -- (2.0,0);
+    \node[draw, fill=green!35!black!20, minimum size=0.6cm] (g1) at (2.35,0) {$G$};
+    \draw (2.7,0) -- (3.2,0);
+    \node[draw, fill=green!35!black!20, minimum size=0.6cm] (g2) at (3.55,0) {$G$};
+    \draw[dashed] (3.9,0) -- (4.9,0);
+    \node[draw, fill=green!35!black!20, minimum size=0.6cm] (gk) at (5.25,0) {$G$};
+    \draw (5.6,0) -- (6.5,0) node[right] {Measure};
+    \draw[decorate,decoration={brace,amplitude=5pt,mirror}] (2.05,-0.5) -- (5.55,-0.5) node[midway,below=6pt] {$k = O(\sqrt{N})$};
+\end{tikzpicture}
+\end{center}
+\end{definition}
+
+% [Slide 39]
+\subsection{Geometric Analysis and Quadratic Speedup}
+
+Let $N = 2^n$ and define the normalized superposition over all unmarked states:
+\[
+    \ket{\bar{x}_k} = \frac{1}{\sqrt{N-1}}\sum_{x \neq x_k} \ket{x}.
+\]
+The initial uniform state $H\ket{0}$ lies in the $2$-dimensional subspace $\Span\{\ket{x_k}, \ket{\bar{x}_k}\}$:
+\[
+    H\ket{0} = \frac{1}{\sqrt{N}}\sum_x \ket{x} = \frac{1}{\sqrt{N}}\ket{x_k} + \sqrt{\frac{N-1}{N}}\ket{\bar{x}_k}.
+\]
+Setting $\sin\theta = \frac{1}{\sqrt{N}}$ and $\cos\theta = \sqrt{\frac{N-1}{N}}$ (with $0 < \theta < \pi/2$), we have the orthonormal basis pairs $\{\ket{x_k}, \ket{\bar{x}_k}\}$ and $\{H\ket{0}, \ket{\overline{H|0\rangle}}\}$ related by a rotation of angle $\theta$:
+\begin{align*}
+    H\ket{0} &= \sin\theta\ket{x_k} + \cos\theta\ket{\bar{x}_k}, &
+    \ket{x_k} &= \sin\theta\,H\ket{0} + \cos\theta\ket{\overline{H|0\rangle}}, \\
+    \ket{\overline{H|0\rangle}} &= \cos\theta\ket{x_k} - \sin\theta\ket{\bar{x}_k}, &
+    \ket{\bar{x}_k} &= \cos\theta\,H\ket{0} - \sin\theta\ket{\overline{H|0\rangle}}.
+\end{align*}
+
+% [Slide 40]
+\begin{enumerate}
+    \item \textbf{$U_f$ is a reflection about $\ket{\bar{x}_k}$ (Slide 40):} Because $U_f\ket{x_k} = -\ket{x_k}$ and $U_f\ket{\bar{x}_k} = \ket{\bar{x}_k}$, for any vector $c_1\ket{x_k} + c_2\ket{\bar{x}_k}$, $U_f$ flips the $\ket{x_k}$-component. In particular,
+    \[
+        U_f H\ket{0} = -\frac{1}{\sqrt{N}}\ket{x_k} + \sqrt{\frac{N-1}{N}}\ket{\bar{x}_k} = -\sin\theta\ket{x_k} + \cos\theta\ket{\bar{x}_k}.
+    \]
+    % [Slide 41]
+    \item \textbf{$H U_0 H$ is a reflection about $H\ket{0}$ (Slide 41):} In the $\{H\ket{0}, \ket{\overline{H|0\rangle}}\}$ basis, $H U_0 H$ fixes $H\ket{0}$ and negates $\ket{\overline{H|0\rangle}}$:
+    \[
+        H U_0 H \Bigl(a\,H\ket{0} + b\ket{\overline{H|0\rangle}}\Bigr) = a\,H\ket{0} - b\ket{\overline{H|0\rangle}}.
+    \]
+\end{enumerate}
+
+% [Slide 42]
+\begin{center}
+\begin{tikzpicture}[>=Stealth, scale=1.35, thick]
+    \draw[->] (0,0) -- (3.2,0) node[right] {$\ket{\bar{x}_k}$};
+    \draw[->] (0,0) -- (0,2.5) node[above] {$\ket{x_k}$};
+    % \overline{H|0>}
+    \draw[->, gray!70!black] (0,0) -- (-0.65,2.35) node[above left] {$\ket{\overline{H|0\rangle}}$};
+    % H|0> at angle theta (~18 deg)
+    \draw[->, blue!75!black] (0,0) -- (2.95,0.95) node[right] {$H\ket{0}$};
+    % U_f H|0> at -theta
+    \draw[->, red!75!black] (0,0) -- (2.95,-0.95) node[right] {$U_f H\ket{0}$};
+    % G H|0> at 3*theta (~54 deg)
+    \draw[->, green!55!black] (0,0) -- (1.82,2.51) node[above right] {$G H\ket{0} = H U_0 H U_f H\ket{0}$};
+    % Angle arcs
+    \draw (1.3,0) arc (0:18:1.3);
+    \node at (1.5,0.22) {\scriptsize $\theta$};
+    \draw (1.3,0) arc (0:-18:1.3);
+    \node at (1.5,-0.22) {\scriptsize $\theta$};
+    \draw (1.85,0.6) arc (18:54:1.95);
+    \node at (1.85,1.15) {\scriptsize $2\theta$};
+\end{tikzpicture}
+\end{center}
+The composition of two reflections ($U_f$ about $\ket{\bar{x}_k}$, followed by $H U_0 H$ about $H\ket{0}$) rotates any vector in the $2$-dimensional plane toward $\ket{x_k}$ by an angle $2\theta$!
+
+% [Slide 43]
+\paragraph{Explicit Algebraic Verification (Slide 43):}
+Starting from $H\ket{0} = \sin\theta\ket{x_k} + \cos\theta\ket{\bar{x}_k}$:
+\begin{align*}
+    U_f H\ket{0}
+    &= -\sin\theta\ket{x_k} + \cos\theta\ket{\bar{x}_k} \\
+    &= -\sin\theta\bigl(\sin\theta\,H\ket{0} + \cos\theta\ket{\overline{H|0\rangle}}\bigr)
+       + \cos\theta\bigl(\cos\theta\,H\ket{0} - \sin\theta\ket{\overline{H|0\rangle}}\bigr) \\
+    &= (\cos^2\theta - \sin^2\theta)\,H\ket{0} - 2\sin\theta\cos\theta\ket{\overline{H|0\rangle}} \\
+    &= \cos 2\theta\,H\ket{0} - \sin 2\theta\ket{\overline{H|0\rangle}}.
+\end{align*}
+Applying $H U_0 H$ flips the sign of the $\ket{\overline{H|0\rangle}}$ term:
+\begin{align*}
+    G H\ket{0} = H U_0 H U_f H\ket{0}
+    &= \cos 2\theta\,H\ket{0} + \sin 2\theta\ket{\overline{H|0\rangle}} \\
+    &= \cos 2\theta\bigl(\sin\theta\ket{x_k}+\cos\theta\ket{\bar{x}_k}\bigr)
+       + \sin 2\theta\bigl(\cos\theta\ket{x_k}-\sin\theta\ket{\bar{x}_k}\bigr) \\
+    &= \sin 3\theta\ket{x_k} + \cos 3\theta\ket{\bar{x}_k}.
+\end{align*}
+
+% [Slide 44]
+\begin{theorem}[Grover's Quadratic Speedup (Slide 44)]
+After applying the Grover iterate $G$ a total of $k$ times to $H\ket{0}$, the state is
+\[
+    G^k H\ket{0} = \sin\bigl((2k+1)\theta\bigr)\ket{x_k} + \cos\bigl((2k+1)\theta\bigr)\ket{\bar{x}_k}.
+\]
+To obtain $\ket{x_k}$ upon measurement with probability $\sin^2((2k+1)\theta) \approx 1$, we set
+\[
+    (2k+1)\theta \approx \frac{\pi}{2} \quad\Longrightarrow\quad k \approx \frac{\pi}{4\theta} - \frac{1}{2}.
+\]
+For large $N$, $\sin\theta = \frac{1}{\sqrt{N}} \implies \theta \approx \frac{1}{\sqrt{N}}$, giving
+\[
+    k \approx \frac{\pi}{4}\sqrt{N} = O(\sqrt{N}).
+\]
+Hence Grover's search achieves a \textbf{quadratic speedup} over classical unstructured search ($O(N)$ queries).
+\end{theorem}
+
+% ============================================================================
+\section{Standard Interpretation of QM vs.\ Hidden-Variable Theories}
+
+% [Slide 45]
+\subsection{Pre-Existing Properties vs.\ Measurement Contextualism}
+
+Under the standard interpretation of quantum mechanics (QM), for a qubit in state $\ket{0}$:
+\begin{enumerate}
+    \item[(a)] $\sigma_z$ can be considered a definite property of an individual system, as $v_{\ket{0}}(\sigma_z) = +1$.
+    \item[(b)] However, $\sigma_x$ is \emph{not} a pre-existing reality: a measurement of $\sigma_x$ does not reveal a pre-existing value, since $v_{\ket{0}}(\sigma_x)$ cannot be defined in QM.
+\end{enumerate}
+Suppose, however, someone claims that for an individual system \emph{both} $\sigma_z$ and $\sigma_x$ possess pre-existing properties---for example, when a large ensemble is prepared in $\ket{0}$, nature assigns $\sigma_x = +1$ to $50\%$ of the particles and $\sigma_x = -1$ to the remaining $50\%$.
+
+% [Slide 46]
+\subsection{Deterministic Hidden-Variable Theories (HVT)}
+
+Does quantum mechanics immediately contradict this claim? No---for a single qubit, a deterministic model \emph{is} possible:
+\begin{itemize}
+    \item The complete (actual) state of an individual system is specified by $(\psi, \lambda)$, where $\lambda$ is a hidden variable.
+    \item For every spin direction $\vecn$, the valuation $v_{\psi,\lambda}(\sigma_n) = \pm 1$ is predetermined.
+    \item Averaging over the hidden-variable distribution $\rho(\lambda) \ge 0$ ($\int \rho(\lambda)\,d\lambda = 1$) reproduces the quantum expectation value:
+    \[
+        \int v_{\psi,\lambda}(\sigma_n)\,\rho(\lambda)\,d\lambda = \bra{\psi}\sigma_n\ket{\psi}.
+    \]
+\end{itemize}
+
+% [Slide 47]
+More generally, in a hidden-variable theory (HVT), a quantum ensemble of identically prepared states $\{\ket{\psi}\}$ consists of individual systems differing in their hidden variable $\lambda$: $\{(\ket{\psi}, \lambda_1), (\ket{\psi}, \lambda_2), \dots\}$. Knowledge of $(\ket{\psi}, \lambda)$ assigns a definite outcome to every observable $A$:
+\[
+    v_{\psi,\lambda}(A) \in \{\text{eigenvalues of } A\},
+\]
+and the quantum statistics are reproduced via a probability density $\theta_\psi(\lambda) \ge 0$ ($\int \theta_\psi(\lambda)\,d\lambda = 1$):
+\[
+    \bra{\psi}A\ket{\psi} = \int \theta_\psi(\lambda)\,v_{\psi,\lambda}(A)\,d\lambda.
+\]
+(Whether such a local deterministic hidden-variable model can be extended consistently to composite entangled systems is the subject of Bell's theorem in Part~3.)
+
+\end{document}

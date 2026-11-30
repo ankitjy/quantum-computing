@@ -1,0 +1,1462 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+\usepackage{hyperref}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    urlcolor=blue!60!black,
+    pdftitle={Quantum Information Processing and Quantum Computation - Lecture 1},
+    pdfauthor={Guruprasad Kar}
+}
+
+% --- Self-contained Dirac & Quantum Information Macros ---
+\newcommand{\ket}[1]{\left|#1\right\rangle}
+\newcommand{\bra}[1]{\left\langle#1\right|}
+\newcommand{\braket}[2]{\left\langle#1\middle|#2\right\rangle}
+\newcommand{\ketbra}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\newcommand{\ip}[2]{\left\langle#1,#2\right\rangle}
+\newcommand{\op}[2]{\left|#1\right\rangle\!\left\langle#2\right|}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\Sign}{Sign}
+\newcommand{\Hil}{\mathcal{H}}
+\newcommand{\vecn}{\hat{n}}
+\newcommand{\vecsig}{\vec{\sigma}}
+
+% --- Theorem & Box Environments ---
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem{problem}{Problem}[section]
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}{Proposition}[section]
+\newtheorem{corollary}{Corollary}[section]
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newtcolorbox{keybox}[1][]{
+    colback=blue!3!white,
+    colframe=blue!55!black,
+    fonttitle=\bfseries,
+    breakable,
+    #1
+}
+
+\newtcolorbox{warnbox}[1][]{
+    colback=red!3!white,
+    colframe=red!60!black,
+    fonttitle=\bfseries,
+    breakable,
+    #1
+}
+
+\title{\textbf{Quantum Information Processing and Quantum Computation}\\
+\large Lecture Notes --- Part 1 (MTech-2020 QC)}
+\author{Prof.\ Guruprasad Kar}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+% ============================================================================
+% [Slide 1] Title Slide
+% ============================================================================
+\section{Experimental Motivation: Failure of Classical Intuition}
+
+% [Slide 2]
+\subsection{Single-Photon Beam Splitter and Mach--Zehnder Interferometer}
+
+Consider an interferometer experiment in which a photon source sends photons one by one toward a $50\%$ beam splitter, followed by two detectors.
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, thick]
+    \node[draw=red!70!black, fill=red!5, rounded corners=2pt, minimum width=1.8cm, minimum height=0.8cm, align=center] (src) at (0,0) {\small Photon\\[-2pt]\small source};
+    \draw[red!70!black, line width=1.4pt] (src.east) -- (3,0);
+    % 50% Beam splitter at 45 deg
+    \draw[red!70!black, double, line width=1pt] (2.5,-0.5) -- (3.5,0.5);
+    \node[below=8pt] at (3,-0.4) {\small $50\%$ beam splitter};
+    % Reflected arm (up)
+    \draw[red!70!black, line width=1.4pt] (3,0) -- (3,2);
+    \node[draw=red!70!black, minimum size=0.6cm] (dtop) at (3,2.35) {$\cdot\,\cdot$};
+    \node[above=2pt of dtop] {\small $50\%$ of the total photons};
+    % Transmitted arm (right)
+    \draw[red!70!black, line width=1.4pt] (3,0) -- (5.2,0);
+    \node[draw=red!70!black, minimum size=0.6cm] (dright) at (5.55,0) {$\cdot\,\cdot$};
+    \node[below=4pt of dright] {\small $50\%$ of the total photons};
+\end{tikzpicture}
+\end{center}
+
+\begin{keybox}
+\textbf{Indivisibility of the Photon:} A photon source sends photons one by one to the beam splitter. Each photon is indivisible: only one detector clicks at a time, and each detector registers $50\%$ of the total photons.
+\end{keybox}
+
+% [Slide 3]
+Now place two $50\%$ beam splitters and two reflectors (mirrors) in a Mach--Zehnder interferometer configuration leading to detectors $D_1$ and $D_2$:
+
+\begin{center}
+\begin{tikzpicture}[>=Stealth, thick]
+    \node[draw=red!70!black, fill=red!5, rounded corners=2pt, align=center] (src) at (0,0) {\small Photon\\[-2pt]\small source};
+    \draw[red!70!black, line width=1.3pt] (src.east) -- (2.5,0);
+    % BS1
+    \draw[red!70!black, double, line width=1pt] (2.1,-0.4) -- (2.9,0.4);
+    \node[below=6pt] at (2.5,-0.35) {\scriptsize $50\%$ Beam Splitter};
+    % Bottom path to mirror 1
+    \draw[red!70!black, line width=1.3pt] (2.5,0) -- (5,0);
+    \draw[red!70!black, double, line width=1pt] (4.6,-0.4) -- (5.4,0.4);
+    \node[right=4pt] at (5.2,-0.15) {\scriptsize Reflector};
+    % Top path to mirror 2
+    \draw[red!70!black, line width=1.3pt] (2.5,0) -- (2.5,2.2);
+    \draw[red!70!black, double, line width=1pt] (2.1,1.8) -- (2.9,2.6);
+    \node[left=4pt] at (2.2,2.35) {\scriptsize Reflector};
+    % Recombination at BS2
+    \draw[red!70!black, line width=1.3pt] (2.5,2.2) -- (5,2.2);
+    \draw[red!70!black, line width=1.3pt] (5,0) -- (5,2.2);
+    \draw[red!70!black, double, line width=1pt] (4.6,1.8) -- (5.4,2.6);
+    \node[above right=2pt] at (5.1,2.4) {\scriptsize $50\%$ Beam Splitter};
+    % Detectors
+    \draw[red!70!black, line width=1.3pt] (5,2.2) -- (5,3.4);
+    \node[draw=red!70!black, minimum size=0.55cm] (d1) at (5,3.7) {$D_1$};
+    \draw[red!70!black, line width=1.3pt] (5,2.2) -- (6.3,2.2);
+    \node[draw=red!70!black, minimum size=0.55cm] (d2) at (6.65,2.2) {$D_2$};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Classical expectation (Slide 3):} Based on classical probability, a single photon takes either the upper or the lower path with $50\%$ probability, hits the second $50\%$ beam splitter, and should therefore be detected in $D_1$ or $D_2$ with $50\%$ probability each.
+    % [Slide 4]
+    \item \textbf{Observed experimental result (Slide 4):} No photons ($0\%$) are detected at $D_1$, while $100\%$ of the photons are detected at $D_2$. Classical physics has no explanation for this destructive/constructive interference of a single photon with itself.
+    % [Slide 5]
+    \item \textbf{Which-path detection (Slide 5):} If a detector $D$ is inserted in one of the internal arms (e.g.\ along the upper path before the reflector), the interference disappears: $50\%$ of the photons reach $D_1$ and $50\%$ reach $D_2$. Thus, \emph{a path detector erases the interference}.
+\end{itemize}
+
+% [Slide 6]
+\subsection{Classical Vectors vs.\ the Stern--Gerlach Experiment}
+
+In classical physics, a vector $\vec{A}$ is decomposed into orthogonal components:
+\begin{itemize}
+    \item In 2D, a vector of magnitude $A$ making angle $\theta$ with the $X$-axis has components $A_x = A\cos\theta$ and $A_y = A\sin\theta$.
+    \item In 3D, a vector $\vec{A}$ making angles $\theta_1, \theta_2, \theta_3$ with the $X, Y, Z$ axes has components
+    \[
+        A_x = A\cos\theta_1, \qquad A_y = A\cos\theta_2, \qquad A_z = A\cos\theta_3.
+    \]
+\end{itemize}
+
+% [Slide 7]
+If the vector makes equal angles with all three axes, $\theta_1 = \theta_2 = \theta_3 = \theta$, then $\cos^2\theta_1 + \cos^2\theta_2 + \cos^2\theta_3 = 1 \implies 3\cos^2\theta = 1$, so the components are
+\[
+    A_x = \frac{A}{\sqrt{3}}, \qquad A_y = \frac{A}{\sqrt{3}}, \qquad A_z = \frac{A}{\sqrt{3}}, \qquad \text{with } |\vec{A}| = A.
+\]
+
+% [Slide 8]
+\paragraph{The Stern--Gerlach Experiment (Slides 8--10).}
+The Stern--Gerlach apparatus measures the spin angular momentum of particles passing through an inhomogeneous magnetic field.
+% [Slide 9]
+If spin angular momentum behaved as a classical vector, measuring its projections along the $X$, $Y$, and $Z$ axes gives the magnitude $\frac{\hbar}{2}$ along each axis:
+\begin{center}
+\begin{tabular}{cc}
+\toprule
+Direction & Measured Value \\
+\midrule
+$X$ & $\hbar/2$ \\
+$Y$ & $\hbar/2$ \\
+$Z$ & $\hbar/2$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+The expected magnitude of the classical spin vector along the equal-angle diagonal direction would be
+\[
+    \sqrt{\frac{\hbar^2}{4} + \frac{\hbar^2}{4} + \frac{\hbar^2}{4}} = \frac{\sqrt{3}\,\hbar}{2}.
+\]
+% [Slide 10]
+However, when spin is actually measured along that diagonal direction (or along \emph{any} direction whatsoever), the outcome is never $\frac{\sqrt{3}\hbar}{2}$; instead, it is always quantized to one of two discrete values:
+\[
+    \text{either } +\frac{\hbar}{2} \quad\text{or}\quad -\frac{\hbar}{2}.
+\]
+Hence, the classical vector picture fails completely.
+
+% [Slide 11]
+\paragraph{Sequential Spin Measurements (Slide 11).}
+Consider sequential Stern--Gerlach measurements (identifying spin along $z$ and $x$ via $\sigma_z$ and $\sigma_x$):
+\begin{enumerate}
+    \item \textbf{$\sigma_z$ followed by $\sigma_z$:} Particles yielding ``up'' ($\uparrow$) in the first $z$-measurement always yield ``up'' ($\uparrow$) in the second $z$-measurement.
+    \item \textbf{$\sigma_z \to \sigma_x \to \sigma_z$:} Taking particles that yielded ``up'' along $z$, measuring spin along $x$ (say obtaining ``up'' along $x$), and then measuring along $z$ again allows the ``down'' ($\downarrow$) result along $z$ to occur.
+    \item \textbf{$\sigma_x \to \sigma_z$:} Starting from either $x$-eigenstate ($\rightarrow$ or $\leftarrow$), a subsequent $\sigma_z$ measurement can produce both $\uparrow$ and $\downarrow$ outcomes.
+\end{enumerate}
+
+% [Slide 12]
+Classical physics could not explain these phenomena. Through trial and error, a new physical theory arose---\textbf{Quantum Mechanics}---providing a mathematical formalism for the description of physical theories.
+
+% ============================================================================
+\section{Hilbert Space Formalism, Linear Operators, and Measurement Postulates}
+
+% [Slide 13]
+\subsection{Finite-Dimensional Hilbert Space}
+
+\begin{definition}[Hilbert Space]
+A \emph{Hilbert space} is a normed linear (vector) space enriched with a scalar (inner) product.
+\end{definition}
+
+In a $d$-dimensional complex Hilbert space $\Hil_d$, a vector (ket) $\ket{\alpha}$ is represented as a $d \times 1$ column vector with complex entries:
+\[
+    \ket{\alpha} = \begin{bmatrix} \alpha_1 \\ \alpha_2 \\ \vdots \\ \alpha_d \end{bmatrix}, \qquad \alpha_1, \alpha_2, \dots, \alpha_d \in \mathbb{C}.
+\]
+Its conjugate transpose (bra) is the $1 \times d$ row vector
+\[
+    \bra{\alpha} = \begin{bmatrix} \alpha_1^* & \alpha_2^* & \cdots & \alpha_d^* \end{bmatrix}.
+\]
+The \emph{scalar (inner) product} of $\ket{\alpha}$ and $\ket{\beta}$ is
+\[
+    \braket{\alpha}{\beta}
+    = \begin{bmatrix} \alpha_1^* & \alpha_2^* & \cdots & \alpha_d^* \end{bmatrix}
+      \begin{bmatrix} \beta_1 \\ \beta_2 \\ \vdots \\ \beta_d \end{bmatrix}
+    = \alpha_1^*\beta_1 + \alpha_2^*\beta_2 + \cdots + \alpha_d^*\beta_d.
+\]
+
+% [Slide 14]
+\begin{itemize}
+    \item \textbf{Orthogonality:} Two vectors $\ket{\alpha}$ and $\ket{\beta}$ are \emph{orthogonal} when
+    \[
+        \braket{\alpha}{\beta} = \alpha_1^*\beta_1 + \alpha_2^*\beta_2 + \cdots + \alpha_d^*\beta_d = 0.
+    \]
+    \item \textbf{Unit vector (Normalization):} $\ket{\alpha}$ is a \emph{unit vector} when
+    \[
+        \braket{\alpha}{\alpha}
+        = \begin{bmatrix} \alpha_1^* & \alpha_2^* & \cdots & \alpha_d^* \end{bmatrix}
+          \begin{bmatrix} \alpha_1 \\ \alpha_2 \\ \vdots \\ \alpha_d \end{bmatrix}
+        = |\alpha_1|^2 + |\alpha_2|^2 + \cdots + |\alpha_d|^2 = 1.
+    \]
+\end{itemize}
+
+% [Slide 15]
+\subsection{Linear Operators and Self-Adjoint Operators}
+
+\begin{definition}[Linear Operator]
+An operator $A$ on $\Hil_d$ is \emph{linear} if for all vectors $\ket{\alpha},\ket{\beta} \in \Hil_d$ and scalars $a,b \in \mathbb{C}$,
+\[
+    A\bigl(a\ket{\alpha} + b\ket{\beta}\bigr) = a A\ket{\alpha} + b A\ket{\beta}.
+\]
+\end{definition}
+
+An operator acting on a $d$-dimensional Hilbert space can be represented by a $d \times d$ complex matrix:
+\[
+    A = \begin{bmatrix}
+        a_{11} & a_{12} & \cdots & a_{1d} \\
+        a_{21} & a_{22} & \cdots & a_{2d} \\
+        \vdots & \vdots & \ddots & \vdots
+    \end{bmatrix}, \qquad a_{ij} \in \mathbb{C}.
+\]
+Its \emph{conjugate transpose (adjoint)} $A^\dagger$ is given by taking the transpose and complex conjugate of every entry:
+\[
+    A^\dagger = \begin{bmatrix}
+        a_{11}^* & a_{21}^* & \cdots \\
+        a_{12}^* & a_{22}^* & \cdots \\
+        \vdots   & \vdots   & \ddots
+    \end{bmatrix}.
+\]
+
+% [Slide 16]
+\begin{definition}[Self-Adjoint / Hermitian Operator and Eigenvalues]
+An operator $A$ is called \emph{Hermitian} or \emph{self-adjoint} when
+\[
+    A = A^\dagger.
+\]
+If for some nonzero vector $\ket{\alpha_i}$ and scalar $\lambda_i$ the equation
+\[
+    A\ket{\alpha_i} = \lambda_i\ket{\alpha_i}
+\]
+holds, it is called an \emph{eigenvalue equation}, where $\ket{\alpha_i}$ are the \emph{eigenvectors} and $\lambda_i$ are the \emph{eigenvalues} of $A$. The eigenvalues are found by solving the characteristic equation
+\[
+    \det(A - \lambda I) =
+    \begin{vmatrix}
+        a_{11} - \lambda & a_{12} & \cdots \\
+        a_{21} & a_{22} - \lambda & \cdots \\
+        \vdots & \vdots & \ddots
+    \end{vmatrix} = 0.
+\]
+\end{definition}
+
+% [Slide 17]
+\begin{theorem}[Properties of Self-Adjoint Operators]
+Let $O = O^\dagger$ be a self-adjoint operator on $\Hil_d$ with eigenvalue equations $O\ket{\varphi_r} = e_r\ket{\varphi_r}$ ($r=1,\dots,d$). Then:
+\begin{enumerate}
+    \item All eigenvalues $e_r$ are real ($e_r \in \mathbb{R}$).
+    \item Eigenvectors corresponding to distinct eigenvalues are orthogonal:
+    \[
+        \braket{\varphi_i}{\varphi_j} = \delta_{ij} \quad \text{for } e_i \neq e_j
+    \]
+    (and degenerate eigenspaces can always be orthonormalized to yield an orthonormal eigenbasis).
+\end{enumerate}
+\end{theorem}
+
+% [Slide 18]
+\begin{proposition}[Orthonormal Basis Expansion]
+If $\{\ket{\phi_i}\}_{i=1}^d$ forms an orthonormal basis for the $d$-dimensional Hilbert space $\Hil_d$, then any arbitrary vector $\ket{\psi} \in \Hil_d$ can be expressed as
+\[
+    \ket{\psi} = \sum_{i=1}^d c_i \ket{\phi_i}, \qquad \text{where } c_i = \braket{\phi_i}{\psi}.
+\]
+\end{proposition}
+
+% [Slide 19]
+\subsection{Postulates of Quantum Mechanics and the Born Rule}
+
+The fundamental correspondence of quantum mechanics is:
+\begin{align*}
+    \text{Physical System} &\;\longrightarrow\; \text{Hilbert space } \Hil, \\
+    \text{State} &\;\longrightarrow\; \text{Unit vector } \ket{\psi} \in \Hil, \\
+    \text{Observable} &\;\longrightarrow\; \text{Self-adjoint operator } O = O^\dagger.
+\end{align*}
+
+% [Slide 20]
+\paragraph{Measurement Rules (Slide 20).}
+\begin{enumerate}
+    \item The possible measurement results are the eigenvalues $\{e_1, e_2, \dots, e_d\}$ of the observable $O$.
+    \item A quantum state, in general, does not specify a definite outcome for a measurement, but specifies probabilities for the various possible outcomes.
+    \item Immediately after a measurement yielding outcome $e_i$, the initial state $\ket{\psi}$ collapses to the corresponding eigenstate $\ket{\varphi_i}$ (assuming non-degenerate eigenvalues).
+\end{enumerate}
+
+For initial state $\ket{\psi}$ and measurement of observable $O$ with eigenpairs $\{(e_i, \ket{\varphi_i})\}_{i=1}^d$:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Possible results & Probabilities & Final state \\
+\midrule
+$e_1$ & $|\braket{\psi}{\varphi_1}|^2$ & $\ket{\varphi_1}$ \\
+$e_2$ & $|\braket{\psi}{\varphi_2}|^2$ & $\ket{\varphi_2}$ \\
+$\vdots$ & $\vdots$ & $\vdots$ \\
+$e_d$ & $|\braket{\psi}{\varphi_d}|^2$ & $\ket{\varphi_d}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% [Slide 21]
+\begin{keybox}[title={Prescription for Finding Born Probabilities (Slide 21)}]
+Let the initial state be $\ket{\xi}$ and the observable to be measured be $B$, with eigenvalues $\{b_k\}_{k=1}^d$ and orthonormal eigenvectors $\{\ket{\tau_k}\}_{k=1}^d$. Express $\ket{\xi}$ in the eigenbasis $\{\ket{\tau_k}\}_{k=1}^d$:
+\[
+    \ket{\xi} = \sum_{k=1}^d d_k \ket{\tau_k}.
+\]
+Upon measurement of $B$, the probability of obtaining the $i$-th eigenvalue $b_i$ is
+\[
+    p(b_i \mid B, \xi) = |\braket{\tau_i}{\xi}|^2 = |d_i|^2.
+\]
+\end{keybox}
+
+% ============================================================================
+\section{Spin-$\frac{1}{2}$ (Qubit) Observables, Uncertainty, and Distinguishability}
+
+% [Slide 22]
+\subsection{Qubit States and Pauli Operators}
+
+A spin-$\frac{1}{2}$ particle (or qubit) is associated with a $2$-dimensional complex Hilbert space $\mathbb{C}^2$:
+\begin{itemize}
+    \item \textbf{State:} A normalized vector $\begin{bmatrix} a \\ b \end{bmatrix}$ with $a,b \in \mathbb{C}$ and $|a|^2 + |b|^2 = 1$.
+    \item \textbf{Observable:} A $2 \times 2$ self-adjoint matrix:
+    \[
+        \begin{bmatrix} m & p \\ n & q \end{bmatrix}
+        = \begin{bmatrix} m^* & n^* \\ p^* & q^* \end{bmatrix}
+        \quad (\text{so } m, q \in \mathbb{R} \text{ and } n = p^*).
+    \]
+\end{itemize}
+
+% [Slide 23]
+For a $2\times 2$ self-adjoint operator $A$ with eigenvalues $a_1, a_2$ and eigenvectors $\begin{bmatrix} X_1 \\ Y_1 \end{bmatrix}, \begin{bmatrix} X_2 \\ Y_2 \end{bmatrix}$:
+\begin{itemize}
+    \item The eigenvalues $a_1, a_2$ are real.
+    \item When $a_1 \neq a_2$, the eigenvectors are orthogonal:
+    \[
+        \begin{bmatrix} X_1^* & Y_1^* \end{bmatrix} \begin{bmatrix} X_2 \\ Y_2 \end{bmatrix} = 0.
+    \]
+\end{itemize}
+
+% [Slide 24]
+\paragraph{Pauli Spin Matrices (Slide 24).}
+The three Pauli observables, together with their eigenvalues and normalized eigenvectors, are:
+\begin{align*}
+    \sigma_z &\equiv \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}
+    \quad\Longrightarrow\quad
+    \begin{cases}
+        +1 : & \ket{0} = \begin{bmatrix} 1 \\ 0 \end{bmatrix} \quad (\uparrow), \\[4pt]
+        -1 : & \ket{1} = \begin{bmatrix} 0 \\ 1 \end{bmatrix} \quad (\downarrow),
+    \end{cases} \\[8pt]
+    \sigma_x &\equiv \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}
+    \quad\Longrightarrow\quad
+    \begin{cases}
+        +1 : & \ket{0_x} = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ 1 \end{bmatrix} = \frac{1}{\sqrt{2}}\bigl(\ket{0} + \ket{1}\bigr) \quad (\rightarrow), \\[6pt]
+        -1 : & \ket{1_x} = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ -1 \end{bmatrix} = \frac{1}{\sqrt{2}}\bigl(\ket{0} - \ket{1}\bigr) \quad (\leftarrow),
+    \end{cases} \\[8pt]
+    \sigma_y &\equiv \begin{bmatrix} 0 & -i \\ i & 0 \end{bmatrix}
+    \quad\Longrightarrow\quad
+    \begin{cases}
+        +1 : & \ket{0_y} = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ i \end{bmatrix}, \\[6pt]
+        -1 : & \ket{1_y} = \frac{1}{\sqrt{2}}\begin{bmatrix} -1 \\ i \end{bmatrix} \quad (\text{or equivalently } \frac{1}{\sqrt{2}}\begin{bmatrix} 1 \\ -i \end{bmatrix}).
+    \end{cases}
+\end{align*}
+
+% [Slide 25]
+\paragraph{Spin Measurement Along an Arbitrary Direction (Slide 25).}
+Let $\vecn = (n_x, n_y, n_z) = (\sin\theta\cos\phi, \sin\theta\sin\phi, \cos\theta)$ be a unit vector. Spin measurement along $\vecn$ is described by the operator
+\begin{align*}
+    \vecn \cdot \vecsig
+    &= n_x \sigma_x + n_y \sigma_y + n_z \sigma_z \\
+    &= \sin\theta\cos\phi\,\sigma_x + \sin\theta\sin\phi\,\sigma_y + \cos\theta\,\sigma_z \\
+    &= \begin{bmatrix}
+        \cos\theta & \sin\theta\cos\phi - i\sin\theta\sin\phi \\
+        \sin\theta\cos\phi + i\sin\theta\sin\phi & -\cos\theta
+       \end{bmatrix}
+    = \begin{bmatrix}
+        \cos\theta & \sin\theta\,e^{-i\phi} \\
+        \sin\theta\,e^{i\phi} & -\cos\theta
+      \end{bmatrix}.
+\end{align*}
+
+\begin{problem}[Eigenvalues and Eigenvectors of $\vecn\cdot\vecsig$]
+Show that the eigenvalues of $\vecn\cdot\vecsig$ are $+1$ and $-1$, and that the corresponding normalized eigenvectors are
+\begin{align*}
+    \ket{\vecn_+} &= \begin{bmatrix} \cos\frac{\theta}{2} \\[4pt] e^{i\phi}\sin\frac{\theta}{2} \end{bmatrix} = \cos\frac{\theta}{2}\ket{0} + e^{i\phi}\sin\frac{\theta}{2}\ket{1}, \\
+    \ket{\vecn_-} &= \begin{bmatrix} -e^{-i\phi}\sin\frac{\theta}{2} \\[4pt] \cos\frac{\theta}{2} \end{bmatrix} = \cos\frac{\theta}{2}\ket{1} - e^{-i\phi}\sin\frac{\theta}{2}\ket{0}.
+\end{align*}
+\end{problem}
+
+% [Slide 26]
+\paragraph{General $2$-Dimensional Measurement Rules (Slide 26).}
+For an initial qubit state $\begin{bmatrix} x \\ y \end{bmatrix}$ and observable $A$ with eigenvalues $a_1, a_2$ and normalized eigenvectors $\begin{bmatrix} x_1 \\ y_1 \end{bmatrix}, \begin{bmatrix} x_2 \\ y_2 \end{bmatrix}$:
+\begin{center}
+\begin{tabular}{ccc}
+\toprule
+Possible results & Probabilities & Final state \\
+\midrule
+$a_1$ & $\left| \begin{bmatrix} x^* & y^* \end{bmatrix} \begin{bmatrix} x_1 \\ y_1 \end{bmatrix} \right|^2$ & $\begin{bmatrix} x_1 \\ y_1 \end{bmatrix}$ \\[10pt]
+$a_2$ & $\left| \begin{bmatrix} x^* & y^* \end{bmatrix} \begin{bmatrix} x_2 \\ y_2 \end{bmatrix} \right|^2$ & $\begin{bmatrix} x_2 \\ y_2 \end{bmatrix}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% [Slide 27]
+\subsection{Examples of Spin Measurement and the Uncertainty Relation}
+
+Measuring $\sigma_z$ or $\sigma_x$ on $\ket{0}$ and $\ket{0_x} = \frac{\ket{0}+\ket{1}}{\sqrt{2}}$ yields:
+\begin{center}
+\begin{tabular}{ccccc}
+\toprule
+Initial State & Observable & Result & Final State & Probability \\
+\midrule
+$\ket{0} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$ & $\sigma_z$ & $+1$ & $\ket{0}$ & $1$ \\[6pt]
+\multirow{2}{*}{$\ket{0} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$} & \multirow{2}{*}{$\sigma_x$} & $+1$ & $\ket{0_x}$ & $\left|\begin{bmatrix} 1 & 0 \end{bmatrix}\begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix}\right|^2 = \frac{1}{2}$ \\[8pt]
+ & & $-1$ & $\ket{1_x}$ & $\left|\begin{bmatrix} 1 & 0 \end{bmatrix}\begin{bmatrix} 1/\sqrt{2} \\ -1/\sqrt{2} \end{bmatrix}\right|^2 = \frac{1}{2}$ \\[10pt]
+\multirow{2}{*}{$\ket{0_x} = \frac{\ket{0}+\ket{1}}{\sqrt{2}}$} & \multirow{2}{*}{$\sigma_z$} & $+1$ & $\ket{0}$ & $\left|\begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \end{bmatrix}\begin{bmatrix} 1 \\ 0 \end{bmatrix}\right|^2 = \frac{1}{2}$ \\[8pt]
+ & & $-1$ & $\ket{1}$ & $\left|\begin{bmatrix} 1/\sqrt{2} & -1/\sqrt{2} \end{bmatrix}\begin{bmatrix} 1 \\ 0 \end{bmatrix}\right|^2 = \frac{1}{2}$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% [Slide 28]
+Summarizing the certainty/uncertainty of $\sigma_z$ and $\sigma_x$:
+\begin{itemize}
+    \item In state $\ket{0}$: $\sigma_z$ gives $+1$ with probability $1$ (certain), whereas $\sigma_x$ gives $+1$ or $-1$ each with probability $\frac{1}{2}$ (uncertain).
+    \item In state $\ket{0_x} = \frac{\ket{0}+\ket{1}}{\sqrt{2}}$: $\sigma_z$ gives $+1$ or $-1$ each with probability $\frac{1}{2}$ (uncertain), whereas $\sigma_x$ gives $+1$ with probability $1$ (certain).
+\end{itemize}
+\begin{warnbox}
+\textbf{Uncertainty Principle:} There is no quantum state for which both $\sigma_z$ and $\sigma_x$ have certain measurement outcomes.
+\end{warnbox}
+
+% [Slide 29]
+\subsection{Distinguishability of Orthogonal, Non-Orthogonal, and Linearly Dependent States}
+
+Suppose Alice prepares a qubit in one of a known set of states and sends it to Bob. Can Bob determine which state was sent?
+
+\begin{enumerate}
+    \item \textbf{Orthogonal states (Slide 29):}
+    \begin{itemize}
+        \item If Alice prepares either $\ket{0}$ or $\ket{1}$, Bob measures $\sigma_z$ and determines the state with certainty (if Alice sent $\ket{0}$, the probability of getting $-1$ is $0$).
+        \item If Alice prepares either $\ket{0_x}$ or $\ket{1_x}$, Bob measures $\sigma_x$ and determines the state with certainty.
+        \item \emph{Conclusion:} Orthogonal states can be reliably determined.
+    \end{itemize}
+
+    % [Slide 30]
+    \item \textbf{Non-orthogonal states (Slide 30):} Suppose Alice prepares either $\ket{0}$ or $\ket{0_x}$.
+    \begin{center}
+    \begin{tabular}{ccc}
+    \toprule
+    Bob's Measurement & Result & Conclusion \\
+    \midrule
+    \multirow{2}{*}{$\sigma_z$} & $+1$ & Fail (could be $\ket{0}$ or $\ket{0_x}$) \\
+     & $-1$ & Definitely $\ket{0_x}$ \\
+    \midrule
+    \multirow{2}{*}{$\sigma_x$} & $+1$ & Fail (could be $\ket{0}$ or $\ket{0_x}$) \\
+     & $-1$ & Definitely $\ket{0}$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    Because the probability for outcome $+1$ is nonzero for both $\ket{0}$ and $\ket{0_x}$ (in both $\sigma_z$ and $\sigma_x$ measurements), \emph{non-orthogonal states can neither be reliably determined nor cloned}. (However, unambiguous/probabilistic discrimination is possible when the $-1$ outcome occurs.)
+
+    % [Slide 31]
+    \item \textbf{Linearly dependent set of states (Slide 31):} Suppose Alice prepares a qubit in one of the three states $\{\ket{0_x}, \ket{0}, \ket{1}\}$.
+    \begin{center}
+    \begin{tabular}{ccc}
+    \toprule
+    Bob's Measurement & Result & Conclusion \\
+    \midrule
+    \multirow{2}{*}{$\sigma_z$} & $+1$ & $\ket{0}$ or $\ket{0_x}$ \\
+     & $-1$ & $\ket{1}$ or $\ket{0_x}$ \\
+    \midrule
+    \multirow{2}{*}{$\sigma_x$} & $+1$ & $\ket{0_x}$ or $\ket{0}$ or $\ket{1}$ \\
+     & $-1$ & $\ket{0}$ or $\ket{1}$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    \emph{Conclusion:} Linearly dependent states cannot even be probabilistically (unambiguously) determined.
+\end{enumerate}
+
+% ============================================================================
+\section{Outer Products, Projection Operators, and Spectral Decomposition}
+
+% [Slide 32]
+\subsection{The Operator Space and Outer Products}
+
+What kind of mathematical object is $\ketbra{\alpha}{\beta}$? Writing out the matrix product of a column vector and a row vector,
+\[
+    \ketbra{\alpha}{\beta} =
+    \begin{bmatrix} \alpha_1 \\ \alpha_2 \\ \vdots \end{bmatrix}
+    \begin{bmatrix} \beta_1^* & \beta_2^* & \cdots \end{bmatrix}
+    = \begin{bmatrix}
+        \alpha_1\beta_1^* & \alpha_1\beta_2^* & \cdots \\
+        \alpha_2\beta_1^* & \alpha_2\beta_2^* & \cdots \\
+        \vdots & \vdots & \ddots
+      \end{bmatrix},
+\]
+(noting that in the slide notation $\ket{\alpha}\bra{\beta}$ with entries $\beta_i$ and $\alpha_j^*$ represents a $d \times d$ matrix), this is a linear operator, i.e.\ a $d \times d$ matrix.
+
+\begin{keybox}
+The collection of all linear operators acting on a $d$-dimensional Hilbert space $\Hil_d$ forms a linear vector space of dimension $d^2$.
+\end{keybox}
+
+\begin{problem}[Operator Basis]
+Consider an orthonormal basis $\{\ket{\phi_i}\}_{i=1}^d$ of a Hilbert space of dimension $d$. Show that the $d^2$ operators $\{\ketbra{\phi_i}{\phi_j}\}_{i,j=1}^d$ form a linearly independent set (and hence a basis for the operator space).
+\end{problem}
+
+% [Slide 33]
+\subsection{Projection Operators and Spectral Representation}
+
+Because $\{\ketbra{\phi_i}{\phi_j}\}_{i,j=1}^d$ spans the operator space, any operator $A$ can be expressed as
+\[
+    A = \sum_{i,j=1}^d c_{ij} \ketbra{\phi_i}{\phi_j}.
+\]
+
+\begin{definition}[Projection Operator]
+An operator $P$ is a \emph{projection operator} (orthogonal projector) if:
+\begin{enumerate}
+    \item It is positive semidefinite: $\bra{\alpha}P\ket{\alpha} \ge 0$ for all $\ket{\alpha}$ (and self-adjoint $P = P^\dagger$).
+    \item It is idempotent: $P^2 = P$.
+\end{enumerate}
+\end{definition}
+
+\begin{theorem}[Spectral Representation]
+Let $A$ be a self-adjoint operator on $\Hil_d$ with eigenvalue equations $A\ket{\zeta_j} = a_j\ket{\zeta_j}$ for $j=1,2,\dots,d$ (with $\{\ket{\zeta_j}\}$ orthonormal). Then $A$ can be expressed as
+\[
+    A = \sum_{j=1}^d a_j \ketbra{\zeta_j}{\zeta_j} = \sum_{j=1}^d a_j P_j,
+\]
+where $P_j = \ketbra{\zeta_j}{\zeta_j}$ are one-dimensional projection operators. This is called the \emph{spectral representation} of $A$.
+\end{theorem}
+
+% [Slide 34]
+\paragraph{Born Rule in Projector Form (Slide 34).}
+Using the spectral projectors $P_i = \ketbra{\zeta_i}{\zeta_i}$, the Born probability of obtaining eigenvalue $a_i$ when measuring $A$ in state $\ket{\psi}$ is
+\[
+    p(a_i \mid \psi, A) = \bra{\psi} P_i \ket{\psi} = \braket{\psi}{\zeta_i}\braket{\zeta_i}{\psi} = |\braket{\psi}{\zeta_i}|^2.
+\]
+
+% ============================================================================
+\section{Composite Quantum Systems, Tensor Products, and Entanglement}
+
+% [Slide 35]
+\subsection{Tensor Product Hilbert Spaces}
+
+Consider two quantum systems $S_1 \mapsto \Hil_1$ (dimension $d_1$) and $S_2 \mapsto \Hil_2$ (dimension $d_2$). The composite system $S_1 + S_2$ is associated with the \emph{tensor product Hilbert space}
+\[
+    S_1 + S_2 \;\mapsto\; \Hil_1 \otimes \Hil_2.
+\]
+If $\ket{\psi} \in \Hil_1$ and $\ket{\phi} \in \Hil_2$, then $\ket{\psi} \otimes \ket{\phi} \in \Hil_1 \otimes \Hil_2$. Its fundamental properties are:
+\begin{enumerate}
+    \item \textbf{Dimension:} $\dim(\Hil_1 \otimes \Hil_2) = d_1 d_2$.
+    \item \textbf{Bilinearity:} $(a\ket{\psi_1} + b\ket{\psi_2}) \otimes \ket{\phi} = a\ket{\psi_1}\otimes\ket{\phi} + b\ket{\psi_2}\otimes\ket{\phi}$ (and similarly in the second factor).
+    \item \textbf{Scalar product:}
+    \[
+        \bigl(\bra{\psi_1}\otimes\bra{\phi_1}\bigr)\bigl(\ket{\psi_2}\otimes\ket{\phi_2}\bigr) = \braket{\psi_1}{\psi_2}\braket{\phi_1}{\phi_2}.
+    \]
+    \item \textbf{Action of tensor-product operators:}
+    \[
+        (A \otimes B)\bigl(\ket{\psi} \otimes \ket{\phi}\bigr) = A\ket{\psi} \otimes B\ket{\phi}.
+    \]
+\end{enumerate}
+
+% [Slide 36]
+\begin{example}[Dimension of $\Hil_1 \otimes \Hil_2$, Slide 36]
+Let $\dim(\Hil_1) = 3$ and $\dim(\Hil_2) = 2$. The Kronecker product of $\begin{bmatrix} a \\ b \\ c \end{bmatrix} \in \Hil_1$ and $\begin{bmatrix} \alpha \\ \beta \end{bmatrix} \in \Hil_2$ is
+\[
+    \begin{bmatrix} a \\ b \\ c \end{bmatrix} \otimes \begin{bmatrix} \alpha \\ \beta \end{bmatrix}
+    = \begin{bmatrix} a\alpha \\ a\beta \\ b\alpha \\ b\beta \\ c\alpha \\ c\beta \end{bmatrix},
+\]
+illustrating that $\dim(\Hil_1 \otimes \Hil_2) = 6$.
+\end{example}
+
+% [Slide 37]
+\subsection{Product States vs.\ Entangled States}
+
+Consider a composite system $(S_1 + S_2)$ with $\Hil_1 \otimes \Hil_2$:
+\begin{definition}[Product State]
+A state $\ket{\psi}_{12} \in \Hil_1 \otimes \Hil_2$ is called a \emph{product state} if it can be written in the factorized form
+\[
+    \ket{\psi}_{12} = \ket{\zeta}_1 \otimes \ket{\tau}_2
+\]
+for some $\ket{\zeta}_1 \in \Hil_1$ and $\ket{\tau}_2 \in \Hil_2$.
+\end{definition}
+
+\begin{example}[Factorizable State]
+$\ket{\psi}_{12} = a\ket{0}_1\ket{1}_2 + b\ket{1}_1\ket{1}_2 = \bigl(a\ket{0}_1 + b\ket{1}_1\bigr)\otimes \ket{1}_2$ is a product state.
+\end{example}
+
+\begin{definition}[Entangled State]
+States in $\Hil_1 \otimes \Hil_2$ that cannot be reduced to the product form $\ket{\zeta}_1 \otimes \ket{\tau}_2$ are called \emph{entangled states}.
+\end{definition}
+
+\begin{example}[Two-Qubit Entangled State]
+Show that $\ket{\phi}_{12} = a\ket{0}_1\ket{0}_2 + b\ket{1}_1\ket{1}_2$ with $a,b \neq 0$ is entangled.
+
+\emph{Proof:} Suppose $\ket{\phi}_{12} = \ket{\alpha}_1 \ket{\beta}_2 = (c\ket{0}_1 + d\ket{1}_1)(e\ket{0}_2 + f\ket{1}_2)$. Expanding yields
+\[
+    \ket{\phi}_{12} = ce\ket{0}_1\ket{0}_2 + cf\ket{0}_1\ket{1}_2 + de\ket{1}_1\ket{0}_2 + df\ket{1}_1\ket{1}_2.
+\]
+Matching coefficients requires $ce = a \neq 0$, $df = b \neq 0$, $cf = 0$, and $de = 0$. From $ce \neq 0$ we have $c \neq 0$ and $e \neq 0$, which forces $f = 0$ and $d = 0$, contradicting $df = b \neq 0$. Thus no such factorization exists.
+\end{example}
+
+% ============================================================================
+\section{Unitary Operators, Quantum Gates, No-Cloning, and Bell States}
+
+% [Slide 38]
+\subsection{Unitary Operators and Quantum Dynamics}
+
+\begin{definition}[Unitary Operator]
+An operator $U$ is \emph{unitary} when it satisfies
+\[
+    U U^\dagger = U^\dagger U = I.
+\]
+\end{definition}
+
+\begin{proposition}[Properties of Unitary Operators]
+\begin{enumerate}
+    \item \textbf{Eigenvalues lie on the unit circle:} If $U\ket{\psi} = \lambda\ket{\psi}$ (with $\braket{\psi}{\psi}=1$), taking the conjugate transpose gives $\bra{\psi}U^\dagger = \lambda^*\bra{\psi}$. Taking the scalar product yields
+    \[
+        \bra{\psi}U^\dagger U\ket{\psi} = |\lambda|^2 \braket{\psi}{\psi}
+        \;\Longrightarrow\; |\lambda|^2 = 1 \;\Longrightarrow\; \lambda = e^{i\theta} \quad (\theta \in \mathbb{R}).
+    \]
+    \item \textbf{Preservation of scalar product:} For any $\ket{\psi},\ket{\phi}$, the scalar product between $U\ket{\psi}$ and $U\ket{\phi}$ is unchanged:
+    \[
+        \bra{\psi}U^\dagger U\ket{\phi} = \braket{\psi}{\phi}.
+    \]
+\end{enumerate}
+\end{proposition}
+
+% [Slide 39]
+\begin{theorem}[Exponential Representation and Time Evolution]
+An operator $U$ is unitary if and only if
+\[
+    U = e^{iB},
+\]
+where $B = B^\dagger$ is a self-adjoint operator.
+
+\paragraph{Dynamics:} The evolution of a closed quantum system from $t=0$ to $t=\tau$ is described by a unitary transformation
+\[
+    \ket{\psi}_{t=\tau} = U\ket{\psi}_{t=0},
+\]
+where $U$ is determined by the system's Hamiltonian $H$ via
+\[
+    U = e^{-\frac{i}{\hbar}\int_0^\tau H\,dt} \quad (\text{or } U = e^{-iHt/\hbar} \text{ for time-independent } H).
+\]
+\end{theorem}
+
+% [Slide 40]
+\begin{example}[Unitary Operators on $\mathbb{C}^2$, Slide 40]
+The Pauli operators $\sigma_x, \sigma_y, \sigma_z$ are self-adjoint and satisfy $\sigma_x^2 = \sigma_y^2 = \sigma_z^2 = I$. Therefore $\sigma_x, \sigma_y, \sigma_z$ are also unitary operators:
+\[
+    \sigma_z\ket{0} = \ket{0}, \quad \sigma_z\ket{1} = -\ket{1}, \qquad
+    \sigma_x\ket{0} = \ket{1}, \quad \sigma_x\ket{1} = \ket{0}.
+\]
+\end{example}
+
+\begin{problem}
+Prove that $\vecn \cdot \vecsig$ (with $|\vecn|=1$) is a unitary operator.
+\emph{Hints:} (1) $\vecn\cdot\vecsig$ is self-adjoint; (2) $(\vecn\cdot\vecsig)(\vecn\cdot\vecsig)^\dagger = (\vecn\cdot\vecsig)(\vecn\cdot\vecsig) = I$; (3) use the Pauli product rules $\sigma_x\sigma_y = i\sigma_z$, $\sigma_y\sigma_z = i\sigma_x$, $\sigma_z\sigma_x = i\sigma_y$, etc.
+\end{problem}
+
+% [Slide 41]
+\subsection{Hadamard Gate, Beam Splitter Unitary, and State Mapping}
+
+\begin{definition}[Hadamard Gate]
+The single-qubit \emph{Hadamard gate} is
+\[
+    H = \frac{1}{\sqrt{2}}\sigma_x + \frac{1}{\sqrt{2}}\sigma_z = \frac{1}{\sqrt{2}}\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}.
+\]
+Its action on the computational basis is
+\[
+    H\ket{0} = \frac{1}{\sqrt{2}}\bigl(\ket{0} + \ket{1}\bigr), \qquad
+    H\ket{1} = \frac{1}{\sqrt{2}}\bigl(\ket{0} - \ket{1}\bigr).
+\]
+\end{definition}
+
+For two qubits,
+\[
+    H^{\otimes 2}\ket{0}^{\otimes 2} = H\ket{0} \otimes H\ket{0} = \frac{1}{2}\bigl(\ket{00} + \ket{01} + \ket{10} + \ket{11}\bigr),
+\]
+(noting the standard normalization $1/2$ for $(1/\sqrt{2})^2$, where $\ket{ab} \equiv \ket{a}\ket{b}$). More generally, for $n$ qubits:
+\[
+    H^{\otimes n}\ket{0}^{\otimes n} = \frac{1}{\sqrt{2^n}}\sum_{x=0}^{2^n-1} \ket{x},
+\]
+where $\ket{x}$ runs over all $n$-bit binary strings.
+
+% [Slide 42]
+\paragraph{Unitary Description of the Mach--Zehnder Interferometer (Slides 42--43).}
+To understand the interferometer experiment from Section~1, label the two input/output spatial modes at a $50\%$ beam splitter $BS$ as $u, v$ (incoming) and $x, y$ (outgoing), where $u \to x$ and $v \to y$ are transmitted paths and $u \to y$, $v \to x$ are reflected paths (each reflection picking up a phase factor $i$). The beam splitter acts as a unitary operator:
+\[
+    \ket{u} \xrightarrow{\text{BS}} \frac{1}{\sqrt{2}}\bigl(\ket{x} + i\ket{y}\bigr), \qquad
+    \ket{v} \xrightarrow{\text{BS}} \frac{1}{\sqrt{2}}\bigl(i\ket{x} + \ket{y}\bigr).
+\]
+% [Slide 43]
+In the Mach--Zehnder setup, a photon entering mode $\ket{a}$ passes through $BS_1$ into internal modes $\ket{c}$ (lower arm) and $\ket{d}$ (upper arm), reflects at the two mirrors (keeping the mode labels $c, d$ with a common reflection phase), and recombines at $BS_2$ into detector modes $\ket{e}$ ($D_2$) and $\ket{f}$ ($D_1$):
+\begin{align*}
+    \ket{a} &\xrightarrow{BS_1} \frac{1}{\sqrt{2}}\bigl(\ket{c} + i\ket{d}\bigr) \\
+    &\xrightarrow{BS_2} \frac{1}{\sqrt{2}}\left[\frac{1}{\sqrt{2}}\bigl(i\ket{e} + \ket{f}\bigr) + \frac{i}{\sqrt{2}}\bigl(\ket{e} + i\ket{f}\bigr)\right]
+    = \frac{1}{2}\bigl(2i\ket{e} + (1 - 1)\ket{f}\bigr) = i\ket{e}.
+\end{align*}
+Thus, all photons are collected at detector $D_2$ (mode $\ket{e}$), and $D_1$ sees zero photons.
+
+% [Slide 44]
+\paragraph{Existence of Unitary Maps Between Vectors (Slide 44).}
+For any two given unit vectors $\ket{\alpha}$ and $\ket{\beta}$ in $\Hil_d$, does there exist a unitary operator $U$ such that $U\ket{\alpha} = \ket{\beta}$? Yes: such a unitary operator always exists, and for $d \ge 2$ there are infinitely many such unitary operators.
+
+% [Slide 45]
+\subsection{The No-Cloning Theorem}
+
+Suppose we try to build a deterministic, universal \emph{quantum cloning machine} with unitary $U$ acting on the input state $\ket{\psi}$ and a blank target state $\ket{B}$:
+\[
+    U\bigl(\ket{\psi}\ket{B}\bigr) = \ket{\psi}\ket{\psi} \qquad \text{for all } \ket{\psi}.
+\]
+
+% [Slide 46]
+\begin{theorem}[No-Cloning Theorem (Wootters--Zurek, Dieks)]
+No unitary operator $U$ can clone two distinct non-orthogonal quantum states $\ket{\psi}$ and $\ket{\phi}$.
+\end{theorem}
+\begin{proof}
+Suppose a unitary $U$ clones both $\ket{\psi}$ and $\ket{\phi}$ using the fixed blank state $\ket{B}$:
+\[
+    U\ket{\psi}\ket{B} = \ket{\psi}\ket{\psi}, \qquad U\ket{\phi}\ket{B} = \ket{\phi}\ket{\phi}.
+\]
+Taking the scalar product of these two equations and using $U^\dagger U = I$ together with $\braket{B}{B} = 1$:
+\begin{align*}
+    \bra{\psi}\bra{B} U^\dagger U \ket{\phi}\ket{B} &= \bigl(\bra{\psi}\bra{\psi}\bigr)\bigl(\ket{\phi}\ket{\phi}\bigr) \\
+    \braket{\psi}{\phi}\braket{B}{B} &= \braket{\psi}{\phi}\braket{\psi}{\phi} \\
+    \braket{\psi}{\phi} &= \bigl(\braket{\psi}{\phi}\bigr)^2.
+\end{align*}
+The solutions to $z = z^2$ are $z = 0$ or $z = 1$, so either $\braket{\psi}{\phi} = 0$ (orthogonal) or $\ket{\psi} = \ket{\phi}$ (up to phase). Therefore, two non-orthogonal states cannot be cloned.
+\end{proof}
+
+% [Slide 47]
+\subsection{Two-Qubit Unitary Gates and Bell States}
+
+\begin{definition}[CNOT Gate]
+The two-qubit \emph{Controlled-NOT} (CNOT) unitary gate $U_{\text{CNOT}}$ acts on computational basis states $\ket{x}\ket{y}$ ($x,y \in \{0,1\}$) by flipping the second (target) qubit iff the first (control) qubit is in $\ket{1}$:
+\[
+    U_{\text{CNOT}}\ket{x}\ket{y} = \ket{x}\ket{x \oplus y},
+\]
+where $\oplus$ denotes addition modulo $2$. Explicitly:
+\begin{align*}
+    U_{\text{CNOT}}\ket{0}\ket{0} &= \ket{0}\ket{0}, &
+    U_{\text{CNOT}}\ket{0}\ket{1} &= \ket{0}\ket{1}, \\
+    U_{\text{CNOT}}\ket{1}\ket{0} &= \ket{1}\ket{1}, &
+    U_{\text{CNOT}}\ket{1}\ket{1} &= \ket{1}\ket{0}.
+\end{align*}
+\end{definition}
+
+% [Slide 48]
+\begin{definition}[SWAP Gate and Realization via CNOT]
+The \emph{SWAP gate} satisfies $U_{\text{SWAP}}\ket{\psi}\ket{\phi} = \ket{\phi}\ket{\psi}$ for all $\ket{\psi},\ket{\phi}$. It is realized by a circuit of three alternating CNOT gates (first control top/target bottom, second control bottom/target top, third control top/target bottom):
+\begin{center}
+\begin{tikzpicture}[thick]
+    \draw (0,1) node[left] {Source $\ket{\psi}$} -- (4,1) node[right] {$\ket{\phi}$};
+    \draw (0,0) node[left] {Target $\ket{\phi}$} -- (4,0) node[right] {$\ket{\psi}$};
+    % CNOT 1 (top control, bottom target)
+    \fill (1,1) circle (2.5pt);
+    \draw (1,1) -- (1,0);
+    \draw (1,0) circle (5pt);
+    \draw (1,0.18) -- (1,-0.18);
+    \draw (0.82,0) -- (1.18,0);
+    % CNOT 2 (bottom control, top target)
+    \fill (2,0) circle (2.5pt);
+    \draw (2,0) -- (2,1);
+    \draw (2,1) circle (5pt);
+    \draw (2,1.18) -- (2,0.82);
+    \draw (1.82,1) -- (2.18,1);
+    % CNOT 3 (top control, bottom target)
+    \fill (3,1) circle (2.5pt);
+    \draw (3,1) -- (3,0);
+    \draw (3,0) circle (5pt);
+    \draw (3,0.18) -- (3,-0.18);
+    \draw (2.82,0) -- (3.18,0);
+\end{tikzpicture}
+\end{center}
+For $\ket{\psi} = a\ket{0} + b\ket{1}$ and $\ket{\phi} = c\ket{0} + d\ket{1}$:
+\begin{align*}
+    \ket{\psi}\ket{\phi} &= ac\ket{00} + ad\ket{01} + bc\ket{10} + bd\ket{11} \\
+    &\xrightarrow{\text{CNOT}_1} ac\ket{00} + ad\ket{01} + bc\ket{11} + bd\ket{10} \\
+    &\xrightarrow{\text{CNOT}_2} ac\ket{00} + ad\ket{11} + bc\ket{01} + bd\ket{10} \\
+    &\xrightarrow{\text{CNOT}_3} ac\ket{00} + ad\ket{10} + bc\ket{01} + bd\ket{11} = (c\ket{0}+d\ket{1})(a\ket{0}+b\ket{1}) = \ket{\phi}\ket{\psi}.
+\end{align*}
+\end{definition}
+
+% [Slide 49]
+\paragraph{Creating and Uncomputing Entanglement with CNOT (Slide 49).}
+Applying $H \otimes I$ followed by $U_{\text{CNOT}}$ to $\ket{00}$ creates a maximally entangled state:
+\[
+    \ket{00} \xrightarrow{H\otimes I} \frac{1}{\sqrt{2}}\bigl(\ket{0} + \ket{1}\bigr)\ket{0}
+    = \frac{1}{\sqrt{2}}\bigl(\ket{00} + \ket{10}\bigr)
+    \xrightarrow{U_{\text{CNOT}}} \frac{1}{\sqrt{2}}\bigl(\ket{00} + \ket{11}\bigr).
+\]
+Conversely, applying the reverse circuit $(H\otimes I)U_{\text{CNOT}}$ maps $\frac{1}{\sqrt{2}}(\ket{00}+\ket{11}) \mapsto \ket{00}$.
+
+% [Slide 50]
+\paragraph{The Two-Qubit Bell Basis (Slide 50).}
+The four \emph{Bell states} form an orthonormal basis of $\mathbb{C}^2 \otimes \mathbb{C}^2$:
+\begin{align*}
+    \ket{\phi^+} &= \frac{1}{\sqrt{2}}\bigl(\ket{00} + \ket{11}\bigr), &
+    \ket{\phi^-} &= \frac{1}{\sqrt{2}}\bigl(\ket{00} - \ket{11}\bigr), \\
+    \ket{\psi^+} &= \frac{1}{\sqrt{2}}\bigl(\ket{01} + \ket{10}\bigr), &
+    \ket{\psi^-} &= \frac{1}{\sqrt{2}}\bigl(\ket{01} - \ket{10}\bigr).
+\end{align*}
+To distinguish among the four Bell states, one applies $(H\otimes I)U_{\text{CNOT}}$:
+\begin{align*}
+    (H \otimes I)U_{\text{CNOT}}\ket{\phi^+} &= \ket{00}, &
+    (H \otimes I)U_{\text{CNOT}}\ket{\phi^-} &= \ket{10}, \\
+    (H \otimes I)U_{\text{CNOT}}\ket{\psi^+} &= \ket{01}, &
+    (H \otimes I)U_{\text{CNOT}}\ket{\psi^-} &= \ket{11}.
+\end{align*}
+Measuring both qubits in the computational $\{\ket{0}, \ket{1}\}$ basis then uniquely identifies the Bell state.
+
+% ============================================================================
+\section{Density Operator Formalism, Bloch Sphere, and Partial Trace}
+
+% [Slide 51]
+\subsection{General Description of Quantum States and the Trace Operation}
+
+Suppose a source emits quantum particles prepared in state $\ket{\psi_i}$ with classical probability $p_i$ ($\sum_i p_i = 1$). If one picks a particle at random from this source, a single unit vector cannot describe its state. This motivates the \emph{density operator} formalism.
+
+% [Slide 52]
+\begin{definition}[Trace Operation]
+Let $\{\ket{i}\}$ be any orthonormal basis of $\Hil_d$. The \emph{trace} of an operator $A$ is
+\[
+    \Tr[A] = \sum_i \bra{i}A\ket{i}.
+\]
+Expanding $A = \sum_{i,j} c_{ij}\ketbra{i}{j}$ gives $\Tr[A] = \sum_i c_{ii}$ (the sum of diagonal matrix elements, independent of the choice of orthonormal basis).
+\end{definition}
+
+\begin{proposition}[Properties of the Trace]
+\begin{enumerate}
+    \item \textbf{Linearity:} $\Tr[A + B] = \Tr[A] + \Tr[B]$ and $\Tr[cA] = c\Tr[A]$.
+    \item \textbf{Cyclic invariance:} $\Tr[AB] = \Tr[BA]$.
+    \item \textbf{Outer-product trace identities:}
+    \[
+        \text{(a) } \Tr\bigl[\ketbra{\psi}{\phi}\bigr] = \braket{\phi}{\psi}, \qquad
+        \text{(b) } \Tr\bigl[A\ketbra{\psi}{\phi}\bigr] = \bra{\phi}A\ket{\psi}.
+    \]
+\end{enumerate}
+\end{proposition}
+
+% [Slide 53]
+\subsection{Density Operators and Generalized Born Rule}
+
+\begin{definition}[Density Operator]
+A quantum state is represented by a \emph{density operator} $D$ satisfying:
+\begin{enumerate}
+    \item \textbf{Self-adjoint:} $D = D^\dagger$.
+    \item \textbf{Positive semidefinite:} $\bra{\psi}D\ket{\psi} \ge 0$ for all $\ket{\psi} \in \Hil$.
+    \item \textbf{Unit trace:} $\Tr[D] = 1$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Pure States vs.\ Convexity of Density Operators]
+\begin{enumerate}
+    \item If a density operator $D$ satisfies the extra property $D^2 = D$, then $D = \ketbra{\phi}{\phi}$ for some unit vector $\ket{\phi}$ (a \emph{pure state}).
+    \item \textbf{Problem:} Show that the set of all density operators on $\Hil$ forms a convex set (i.e.\ if $D_1, D_2$ are density operators and $0 \le p \le 1$, then $pD_1 + (1-p)D_2$ is also a density operator).
+\end{enumerate}
+\end{proposition}
+
+% [Slide 54]
+\begin{keybox}[title={Generalized Born Rule (Slide 54)}]
+For a system in state $D$ and an observable $A = \sum_i a_i P_i$, the probability of obtaining the $i$-th outcome $a_i$ is
+\[
+    p(i \mid D, A) = \Tr[D P_i].
+\]
+When $D$ is pure, i.e.\ $D = \ketbra{\psi}{\psi}$, this reduces to the standard Born rule:
+\[
+    p(i \mid D, A) = \Tr\bigl[P_i \ketbra{\psi}{\psi}\bigr] = \bra{\psi} P_i \ket{\psi}.
+\]
+\end{keybox}
+
+% [Slide 55]
+\subsection{Non-Unique Ensemble Decomposition of Mixed States}
+
+An ensemble $\{(p_i, \ket{\psi_i})\}$ has density operator $D = \sum_i p_i \ketbra{\psi_i}{\psi_i}$. Crucially, \emph{different ensembles can yield the exact same density operator}:
+\[
+    D = \sum_i p_i \ketbra{\psi_i}{\psi_i} = \sum_j q_j \ketbra{\phi_j}{\phi_j} = \sum_k r_k \ketbra{\tau_k}{\tau_k} = \cdots
+\]
+
+\begin{example}[Non-Unique Decompositions, Slide 55]
+\begin{enumerate}
+    \item The maximally mixed qubit state $\frac{I}{2}$ admits infinitely many decompositions:
+    \begin{align*}
+        \frac{I}{2}
+        &= \frac{1}{2}\ketbra{0}{0} + \frac{1}{2}\ketbra{1}{1}
+        = \frac{1}{2}\ketbra{0_x}{0_x} + \frac{1}{2}\ketbra{1_x}{1_x} \\
+        &= \frac{1}{4}\sum_{i=0,x,y,z} \sigma_i \ketbra{\phi}{\phi}\sigma_i \qquad (\sigma_0 \equiv I,\ \ket{\phi} = a\ket{0}+b\ket{1},\ |a|^2+|b|^2=1).
+    \end{align*}
+    \item A general diagonal mixed state $\rho = p\ketbra{0}{0} + (1-p)\ketbra{1}{1}$ can equally well be written as an equal mixture of two non-orthogonal states:
+    \[
+        \rho = p\ketbra{0}{0} + (1-p)\ketbra{1}{1} = \frac{1}{2}\ketbra{R}{R} + \frac{1}{2}\ketbra{L}{L},
+    \]
+    where $\ket{R} = \sqrt{p}\ket{0} + \sqrt{1-p}\ket{1}$ and $\ket{L} = \sqrt{p}\ket{0} - \sqrt{1-p}\ket{1}$.
+\end{enumerate}
+\end{example}
+
+% [Slide 56]
+\subsection{Bloch Sphere Representation of a Qubit}
+
+Since $\{I, \sigma_x, \sigma_y, \sigma_z\}$ forms a basis for $2\times 2$ operators, any qubit density matrix $D$ can be written as
+\[
+    D = a_0 I + a_x \sigma_x + a_y \sigma_y + a_z \sigma_z.
+\]
+\begin{enumerate}
+    \item[(a)] \textbf{Hermiticity} ($D = D^\dagger$) $\implies a_0, a_x, a_y, a_z \in \mathbb{R}$.
+    \item[(b)] \textbf{Trace condition} ($\Tr[D] = 1$, using $\Tr[I]=2$ and $\Tr[\sigma_k]=0$) $\implies 2a_0 = 1 \implies a_0 = \frac{1}{2}$. Setting $\vec{n} = (2a_x, 2a_y, 2a_z) \in \mathbb{R}^3$, we get
+    \[
+        D = \frac{1}{2}\bigl[I + 2a_x\sigma_x + 2a_y\sigma_y + 2a_z\sigma_z\bigr] = \frac{1}{2}\bigl[I + \vec{n}\cdot\vecsig\bigr],
+    \]
+    where $\vec{n}\cdot\vecsig = |\vec{n}|(\vecn\cdot\vecsig)$.
+    \item[(c)] \textbf{Positivity:} Since $\vecn\cdot\vecsig$ has eigenvalues $\pm 1$, the eigenvalues of $D$ are $\frac{1}{2}(1 + |\vec{n}|)$ and $\frac{1}{2}(1 - |\vec{n}|)$. Positivity requires $\frac{1}{2}(1 - |\vec{n}|) \ge 0$, which implies $|\vec{n}| \le 1$.
+\end{enumerate}
+
+% [Slide 57]
+Thus, every qubit density operator has the general form
+\[
+    D = \frac{1}{2}\bigl[I + \vec{n}\cdot\vecsig\bigr], \qquad |\vec{n}| \le 1.
+\]
+\begin{itemize}
+    \item \textbf{Pure states:} $D^2 = D \iff |\vec{n}| = 1$. Examples:
+    \begin{align*}
+        \ketbra{0}{0} &= \begin{bmatrix} 1 \\ 0 \end{bmatrix}\begin{bmatrix} 1 & 0 \end{bmatrix} = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix} = \frac{1}{2}[I + \sigma_z], \\
+        \ketbra{1}{1} &= \begin{bmatrix} 0 \\ 1 \end{bmatrix}\begin{bmatrix} 0 & 1 \end{bmatrix} = \begin{bmatrix} 0 & 0 \\ 0 & 1 \end{bmatrix} = \frac{1}{2}[I - \sigma_z], \\
+        \ketbra{+}{+} &= \begin{bmatrix} 1/\sqrt{2} \\ 1/\sqrt{2} \end{bmatrix}\begin{bmatrix} 1/\sqrt{2} & 1/\sqrt{2} \end{bmatrix} = \frac{1}{2}\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix} = \frac{1}{2}[I + \sigma_x].
+    \end{align*}
+\end{itemize}
+
+% [Slide 58]
+\begin{center}
+\begin{tikzpicture}[scale=1.5]
+    \draw[thick] (0,0) circle (1cm);
+    \draw[dashed] (-1,0) arc (180:360:1 and 0.35);
+    \draw[dashed] (1,0) arc (0:180:1 and 0.35);
+    \draw[->] (0,0) -- (0,1.25) node[above] {$Z\; (\ketbra{0}{0})$};
+    \draw[->] (0,0) -- (1.3,0) node[right] {$Y$};
+    \draw[->] (0,0) -- (-0.6,-0.7) node[below left] {$X\; (\ketbra{+}{+})$};
+    \draw[->, blue!70!black, thick] (0,0) -- (0.35,0.55) node[above right] {$\vec{n}$};
+    \node[below] at (0,-1.05) {$\ketbra{1}{1}$};
+    \node[above right] at (0.7,0.7) {$\ketbra{-}{-}$};
+\end{tikzpicture}
+\end{center}
+Qubit states are represented by points in a unit sphere (the \emph{Bloch sphere}):
+\begin{enumerate}
+    \item[(a)] Points on the surface ($|\vec{n}|=1$) represent pure states.
+    \item[(b)] Every non-pure (mixed) state ($|\vec{n}|<1$) lies in the interior and can be expressed as a mixture of pure states in infinitely many ways.
+\end{enumerate}
+
+% [Slide 59]
+\paragraph{Spin Measurement on a General Qubit State (Slide 59).}
+For a unit vector $\vec{m}$ ($|\vec{m}| = 1$), the spectral decomposition of $\vec{m}\cdot\vecsig$ is
+\[
+    \vec{m}\cdot\vecsig = (+1)\frac{1}{2}[I + \vec{m}\cdot\vecsig] + (-1)\frac{1}{2}[I - \vec{m}\cdot\vecsig].
+\]
+By the generalized Born rule, for $D = \frac{1}{2}[I + \vec{n}\cdot\vecsig]$,
+\begin{align*}
+    p(+\mid \vec{m}\cdot\vecsig)
+    &= \Tr\!\left[D\,\frac{1}{2}(I + \vec{m}\cdot\vecsig)\right] \\
+    &= \Tr\!\left[\frac{1}{2}(I + \vec{n}\cdot\vecsig)\,\frac{1}{2}(I + \vec{m}\cdot\vecsig)\right]
+    = \frac{1}{2}(1 + \vec{n}\cdot\vec{m}),
+\end{align*}
+using $\Tr[\sigma_i] = 0$ and $\Tr[\sigma_i\sigma_j] = 2\delta_{ij}$. Hence the expectation value is
+\[
+    \langle \vec{m}\cdot\vecsig \rangle = (+1)\frac{1}{2}(1 + \vec{m}\cdot\vec{n}) + (-1)\frac{1}{2}(1 - \vec{m}\cdot\vec{n}) = \vec{m}\cdot\vec{n}.
+\]
+
+% [Slide 60]
+\subsection{Reduced Density Matrix and the Partial Trace}
+
+Let $D_{AB}$ be the density matrix of a composite system $\Hil_A \otimes \Hil_B$, and let $\{\ket{\xi_j}\}$, $\{\ket{\phi_k}\}$ be orthonormal bases of $\Hil_A$ and $\Hil_B$, respectively. The \emph{reduced density matrices} of subsystems $A$ and $B$ are given by the \emph{partial trace}:
+\[
+    \rho_A = \Tr_B[D_{AB}] = \sum_k \bra{\phi_k}_B D_{AB} \ket{\phi_k}_B, \qquad
+    \rho_B = \Tr_A[D_{AB}] = \sum_j \bra{\xi_j}_A D_{AB} \ket{\xi_j}_A.
+\]
+
+\begin{example}[Reduced State of a Pure Bipartite State, Slide 60]
+Let $\ket{\psi}_{AB} = a\ket{0}_A \otimes \ket{0}_B + b\ket{1}_A \otimes \ket{1}_B$. For any observable $F$ acting on subsystem $B$:
+\begin{align*}
+    \langle F \rangle_B &= \bra{\psi}(I \otimes F)\ket{\psi} = \Tr_{AB}\bigl[\ketbra{\psi}{\psi}(I \otimes F)\bigr] \\
+    &= |a|^2 \bra{0}F\ket{0}_B + |b|^2 \bra{1}F\ket{1}_B = \Tr_B[\rho_B F],
+\end{align*}
+where
+\[
+    \rho_B = |a|^2\ketbra{0}{0}_B + |b|^2\ketbra{1}{1}_B = \Tr_A\bigl[\ketbra{\psi}{\psi}\bigr].
+\]
+\end{example}
+
+% ============================================================================
+\section{Entanglement, Schmidt Decomposition, and the HJW Theorem}
+
+% [Slide 61]
+\subsection{Maximally Entangled States}
+
+Consider the two-qubit maximally entangled state
+\[
+    \ket{\psi_{\max}}_{AB} = \frac{1}{\sqrt{2}}\bigl(\ket{0}_A \otimes \ket{0}_B + \ket{1}_A \otimes \ket{1}_B\bigr).
+\]
+Its joint density matrix is pure, $\rho_{AB} = \ketbra{\psi_{\max}}{\psi_{\max}}$, whereas its marginal density matrix for Alice is
+\[
+    \rho_A = \Tr_B\bigl[\ketbra{\psi_{\max}}{\psi_{\max}}\bigr] = \frac{1}{2}\ketbra{0}{0}_A + \frac{1}{2}\ketbra{1}{1}_A = \frac{I}{2},
+\]
+and similarly $\rho_B = \frac{I}{2}$. Thus, bipartite maximally entangled states are characterized by:
+\begin{enumerate}
+    \item The joint density matrix is pure.
+    \item The marginal density matrices $\rho_A$ and $\rho_B$ are completely random (maximally mixed).
+\end{enumerate}
+
+% [Slide 62]
+\subsection{Schmidt Decomposition}
+
+Let $\{\ket{k},\, k=1,2,\dots,d_A\}$ and $\{\ket{j},\, j=1,2,\dots,d_B\}$ be orthonormal bases of $\Hil_A$ and $\Hil_B$, respectively.
+
+\begin{theorem}[Schmidt Decomposition]
+For any pure state $\ket{\psi}_{AB} = \sum_{k,j}\beta_{kj}\ket{k}_A \otimes \ket{j}_B$ of a composite system $\Hil_A \otimes \Hil_B$, there exist orthonormal bases $\{\ket{\phi_l}\}_{l=1}^{d_A}$ of $\Hil_A$ and $\{\ket{\xi_m}\}_{m=1}^{d_B}$ of $\Hil_B$ such that
+\[
+    \ket{\psi}_{AB} = \sum_{i=1}^{\min(d_A,d_B)} c_i \ket{\phi_i}_A \otimes \ket{\xi_i}_B,
+\]
+with non-negative real coefficients $c_i \ge 0$.
+\end{theorem}
+
+% [Slide 63]
+\paragraph{How to Find the Schmidt Decomposition (Slide 63).}
+Given $\ket{\psi}_{AB} = \sum_{k,j}\beta_{kj}\ket{k}_A \otimes \ket{j}_B$:
+\begin{enumerate}
+    \item Compute the reduced density operators $\rho_A = \Tr_B[\ketbra{\psi}{\psi}]$ and $\rho_B = \Tr_A[\ketbra{\psi}{\psi}]$.
+    \item Diagonalize $\rho_A$ and $\rho_B$; they share the same non-zero eigenvalues $\lambda_i$:
+    \[
+        \rho_A = \sum_i \lambda_i \ketbra{\phi_i}{\phi_i}, \qquad \rho_B = \sum_i \lambda_i \ketbra{\xi_i}{\xi_i}.
+    \]
+    \item Then $\ket{\psi}_{AB} = \sum_{i=1}^{\min(d_A,d_B)} c_i \ket{\phi_i}_A \otimes \ket{\xi_i}_B$ where $c_i = \sqrt{\lambda_i}$. (When eigenvalues $\lambda_i$ are degenerate, $\ket{\xi_i}$ is matched to $\ket{\phi_i}$ via $\bra{\phi_i}_A\ket{\psi}_{AB} = c_i\ket{\xi_i}_B$.)
+\end{enumerate}
+
+% [Slide 64]
+\begin{example}[Worked Schmidt Decomposition, Slide 64]
+Consider
+\[
+    \ket{\psi}_{AB} = \frac{1}{\sqrt{6}}\ket{00} + \frac{1}{\sqrt{6}}\ket{01} + \frac{1}{\sqrt{3}}\ket{10} - \frac{1}{\sqrt{3}}\ket{11}.
+\]
+Taking the partial trace $\rho_A = \Tr_B[\ketbra{\psi}{\psi}] = (I_A \otimes \bra{0}_B)\rho_{AB}(I_A \otimes \ket{0}_B) + (I_A \otimes \bra{1}_B)\rho_{AB}(I_A \otimes \ket{1}_B)$ gives $\rho_A = \frac{1}{3}\ketbra{0}{0} + \frac{2}{3}\ketbra{1}{1}$ (since $\frac{1}{6}+\frac{1}{6}=\frac{1}{3}$, $\frac{1}{3}+\frac{1}{3}=\frac{2}{3}$, and the cross term $\frac{1}{\sqrt{18}} - \frac{1}{\sqrt{18}} = 0$). Factoring out $\ket{0}$ and $\ket{1}$ yields the Schmidt form directly:
+\[
+    \ket{\psi}_{AB} = \frac{1}{\sqrt{3}}\ket{0}\ket{+} + \sqrt{\frac{2}{3}}\ket{1}\ket{-},
+\]
+where $\ket{\pm} = \frac{1}{\sqrt{2}}(\ket{0} \pm \ket{1})$.
+\end{example}
+
+% [Slide 65]
+\paragraph{Characterization of Pure-State Entanglement (Slide 65).}
+\begin{itemize}
+    \item A bipartite pure state is \emph{separable} (a product state) if and only if the number of non-zero Schmidt terms (its Schmidt rank) is $1$.
+    \item A bipartite pure state is \emph{entangled} if and only if the number of non-zero Schmidt terms is greater than $1$.
+    \item For an entangled pure state, the reduced density matrices of the subsystems are necessarily mixed.
+\end{itemize}
+
+% [Slide 66]
+\subsection{The HJW Theorem and Overview of Quantum Protocols}
+
+\begin{theorem}[HJW Theorem (Hughston--Jozsa--Wootters)]
+Let Alice and Bob share a bipartite pure state $\ket{\psi}_{AB}$ with Bob's reduced density operator $\rho_B = \Tr_A[\ketbra{\psi}{\psi}_{AB}]$. Suppose $\rho_B$ admits different pure-state ensemble decompositions:
+\[
+    \rho_B = \sum_i p_i \ketbra{\psi_i}{\psi_i} = \sum_j q_j \ketbra{\phi_j}{\phi_j} = \sum_k r_k \ketbra{\tau_k}{\tau_k} = \cdots
+\]
+Then Alice can always choose an appropriate local measurement on her subsystem $A$ that remotely prepares any desired ensemble decomposition of $\rho_B$ at Bob's site.
+\end{theorem}
+
+% [Slide 67]
+\begin{example}[HJW on $\ket{\phi^+}_{AB}$, Slide 67]
+For $\ket{\phi^+}_{AB} = \frac{1}{\sqrt{2}}\bigl(\ket{00}_{AB} + \ket{11}_{AB}\bigr)$:
+\begin{itemize}
+    \item If Alice measures $\sigma_z$, she prepares the ensemble $\rho_B = \frac{1}{2}\ketbra{0}{0} + \frac{1}{2}\ketbra{1}{1}$ for Bob.
+    \item If Alice measures $\sigma_x$, she prepares the ensemble $\rho_B = \frac{1}{2}\ketbra{0_x}{0_x} + \frac{1}{2}\ketbra{1_x}{1_x}$ for Bob.
+    \item Measuring in an arbitrary qubit basis $\{\ket{\phi}, \ket{\phi_\perp}\}$ prepares the corresponding $50$--$50$ ensemble (consistent with $\frac{I}{2} = \frac{1}{4}\sum_{i=0,x,y,z}\sigma_i\ketbra{\phi}{\phi}\sigma_i$).
+\end{itemize}
+\end{example}
+
+% [Slide 68]
+\paragraph{Exploiting No-Go Theorems for Quantum Information Processing (Slide 68).}
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+Physical Principles / Resources & Information Processing Task \\
+\midrule
+No cloning + No information without disturbance & Secret key generation (BB84) \\
+Monogamy of entanglement + No information without disturbance & Secret key generation (Ekert, 1991) \\
+Entanglement + Quantum operations & Quantum dense coding (1992) \\
+Entanglement + Quantum operations & Quantum teleportation (1993) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+% ============================================================================
+\section{Quantum Dense Coding}
+
+% [Slide 69--70]
+\subsection{Information Capacity of a Single Two-Level System}
+
+A classical two-level system (bit) has only two allowed states ($\bullet$ or $\circ$). In contrast, a quantum two-level system (qubit) lives in a two-dimensional Hilbert space with infinitely many allowed states $a\ket{0} + b\ket{1}$ ($|a|^2 + |b|^2 = 1$). Does this mean a single qubit can communicate more classical bits?
+
+% [Slide 71]
+Consider encoding four possible outcomes of an India vs.\ Pakistan cricket match (India won, India lost, Game drawn, Game abandoned) when \emph{only one two-level system may be transmitted after the result is known}:
+\begin{itemize}
+    \item \textbf{Classical encoding} with one bit requires sending two bits to distinguish 4 outcomes, so 1 bit fails.
+    \item \textbf{Quantum encoding} using four states $\{\ket{0}, \ket{1}, \ket{+}, \ket{-}\}$ on one qubit also fails, because these four states are not mutually orthogonal and cannot be reliably distinguished by Bob!
+\end{itemize}
+
+% [Slide 72]
+Even if we use two qubits without prior entanglement (product states $\ket{00}, \ket{11}, \ket{01}, \ket{10}$) or four orthogonal entangled states ($\ket{\phi^+}, \ket{\phi^-}, \ket{\psi^+}, \ket{\psi^-}$) sent \emph{after} the information is generated, both qubits would have to be sent, so quantum theory provides no advantage under the restriction that \emph{only one two-level system may be sent after the information is generated}.
+
+% [Slide 73]
+\subsection{The Superdense Coding Protocol}
+
+Using pre-shared entanglement, sending \emph{one} qubit suffices to transmit \emph{two} classical bits:
+\begin{enumerate}
+    \item \textbf{Stage 1 (Pre-shared entanglement):} Before the match, Alice and Bob share the Bell state $\ket{\phi^+}_{AB} = \frac{1}{\sqrt{2}}\bigl(\ket{00}_{AB} + \ket{11}_{AB}\bigr)$.
+    \item \textbf{Stage 2 (Encoding by Alice):} Once the outcome is known, Alice applies one of four unitary operations to her qubit $A$:
+    \begin{align*}
+        I_A \otimes I_B \ket{\phi^+}_{AB} &= \frac{1}{\sqrt{2}}\bigl(\ket{00}_{AB} + \ket{11}_{AB}\bigr) = \ket{\phi^+}_{AB} && \text{(India won)}, \\
+        \sigma_{z,A} \otimes I_B \ket{\phi^+}_{AB} &= \frac{1}{\sqrt{2}}\bigl(\ket{00}_{AB} - \ket{11}_{AB}\bigr) = \ket{\phi^-}_{AB} && \text{(India lost)}, \\
+        \sigma_{x,A} \otimes I_B \ket{\phi^+}_{AB} &= \frac{1}{\sqrt{2}}\bigl(\ket{01}_{AB} + \ket{10}_{AB}\bigr) = \ket{\psi^+}_{AB} && \text{(Game drawn)}, \\
+        (\sigma_x\sigma_z)_A \otimes I_B \ket{\phi^+}_{AB} &= \frac{1}{\sqrt{2}}\bigl(\ket{01}_{AB} - \ket{10}_{AB}\bigr) = \ket{\psi^-}_{AB} && \text{(Game abandoned)}.
+    \end{align*}
+    % [Slide 74]
+    \item \textbf{Stage 3 (Transmission):} Alice sends her single qubit $A$ to Bob.
+    \item \textbf{Stage 4 (Decoding by Bob):} Bob now holds both qubits $A$ and $B$ in one of the four mutually orthogonal Bell states. He applies $U_{\text{CNOT}}$ (control $A$, target $B$), followed by $H$ on qubit $A$, and measures both qubits in the $\sigma_z$ basis to learn Alice's $2$-bit message with $100\%$ certainty.
+\end{enumerate}
+
+% ============================================================================
+\section{Quantum Teleportation, Entanglement Swapping, Remote State Preparation, and GHZ Transfer}
+
+% [Slide 75--76]
+\subsection{Quantum Teleportation}
+
+Suppose a quantum state $\ket{\psi}$ must be prepared in Bob's laboratory, and physical transfer of the particle is not allowed:
+\begin{itemize}
+    \item If the state is \emph{unknown} to Alice $\implies$ \textbf{Quantum Teleportation}.
+    \item If the state is \emph{known} to Alice $\implies$ \textbf{Remote State Preparation}.
+\end{itemize}
+
+% [Slide 77]
+\paragraph{Teleportation Protocol (Slides 77--79).}
+Alice holds an unknown qubit $\ket{\psi}_C = a\ket{0}_C + b\ket{1}_C$, and Alice and Bob share the Bell pair $\ket{\phi^+}_{AB} = \frac{1}{\sqrt{2}}(\ket{00}_{AB} + \ket{11}_{AB})$.
+\begin{enumerate}
+    \item Alice applies $U_{\text{CNOT}}$ (control $C$, target $A$) followed by $H$ on qubit $C$, and measures both $C$ and $A$ in the $\sigma_z$ basis (equivalently, she measures $(C,A)$ in the Bell basis).
+    \item Alice sends her $2$-bit measurement result to Bob over a classical channel.
+    \item Bob applies the corresponding unitary correction to his qubit $B$:
+    \[
+        00 \to I, \qquad 10 \to \sigma_z, \qquad 01 \to \sigma_x, \qquad 11 \to \sigma_z\sigma_x.
+    \]
+\end{enumerate}
+
+% [Slide 78]
+\paragraph{Mathematical Derivation:}
+Expanding the initial $3$-qubit state $\ket{\psi}_C \ket{\phi^+}_{AB}$:
+\begin{align*}
+    \ket{\psi}_C \ket{\phi^+}_{AB}
+    &= \bigl(a\ket{0}_C + b\ket{1}_C\bigr)\frac{1}{\sqrt{2}}\bigl(\ket{00}_{AB} + \ket{11}_{AB}\bigr) \\
+    &= \frac{a}{\sqrt{2}}\ket{00}_{CA}\ket{0}_B + \frac{a}{\sqrt{2}}\ket{01}_{CA}\ket{1}_B
+     + \frac{b}{\sqrt{2}}\ket{10}_{CA}\ket{0}_B + \frac{b}{\sqrt{2}}\ket{11}_{CA}\ket{1}_B.
+\end{align*}
+Expressing the computational basis of $(C,A)$ in terms of the Bell basis,
+\begin{align*}
+    \ket{00} &= \frac{1}{\sqrt{2}}(\ket{\phi^+} + \ket{\phi^-}), &
+    \ket{01} &= \frac{1}{\sqrt{2}}(\ket{\psi^+} + \ket{\psi^-}), \\
+    \ket{10} &= \frac{1}{\sqrt{2}}(\ket{\phi^+} - \ket{\phi^-}), &
+    \ket{11} &= \frac{1}{\sqrt{2}}(\ket{\psi^+} - \ket{\psi^-}),
+\end{align*}
+% [Slide 79]
+the three-qubit state becomes
+\begin{align*}
+    \ket{\psi}_C \ket{\phi^+}_{AB}
+    &= \frac{1}{2}\Bigl[
+        \ket{\phi^+}_{CA}(a\ket{0}_B + b\ket{1}_B)
+      + \ket{\phi^-}_{CA}(a\ket{0}_B - b\ket{1}_B) \\
+    &\qquad + \ket{\psi^+}_{CA}(a\ket{1}_B + b\ket{0}_B)
+      + \ket{\psi^-}_{CA}(a\ket{1}_B - b\ket{0}_B)
+    \Bigr] \\
+    &= \frac{1}{2}\Bigl[
+        \ket{\phi^+}_{CA}\ket{\psi}_B
+      + \ket{\phi^-}_{CA}\sigma_z\ket{\psi}_B
+      + \ket{\psi^+}_{CA}\sigma_x\ket{\psi}_B
+      + \ket{\psi^-}_{CA}\sigma_x\sigma_z\ket{\psi}_B
+    \Bigr].
+\end{align*}
+(Note that $\sigma_z\sigma_x(a\ket{1}-b\ket{0}) = \sigma_z(a\ket{0}-b\ket{1}) = a\ket{0}+b\ket{1} = \ket{\psi}_B$, so applying $\sigma_z\sigma_x$ recovers $\ket{\psi}_B$ exactly.) After Alice applies the Bell-basis disentangler $(H\otimes I)U_{\text{CNOT}}$ on $(C,A)$, the state transforms to
+\[
+    \frac{1}{2}\Bigl[
+        \ket{00}_{CA}\ket{\psi}_B
+      + \ket{10}_{CA}\sigma_z\ket{\psi}_B
+      + \ket{01}_{CA}\sigma_x\ket{\psi}_B
+      + \ket{11}_{CA}\sigma_z\sigma_x\ket{\psi}_B
+    \Bigr],
+\]
+confirming that Bob recovers $\ket{\psi}_B$ in all four cases.
+
+% [Slide 80]
+\subsection{Entanglement Swapping}
+
+Suppose Charlie and Alice share an entangled state $\ket{\psi}_{CD} = a\ket{00}_{CD} + b\ket{11}_{CD}$ (particles $D$ with Charlie and $C$ with Alice, or $C,D$ with Charlie/Alice as labeled in the diagram), while Alice and Bob share $\ket{\phi^+}_{AB}$. Alice and Bob perform the teleportation protocol using Alice's particle from $\ket{\psi}_{CD}$ and her half $A$ of $\ket{\phi^+}_{AB}$. Expanding:
+\begin{align*}
+    \ket{\psi}_{CD}\ket{\phi^+}_{AB}
+    &= \bigl(a\ket{00}_{CD} + b\ket{11}_{CD}\bigr)\frac{1}{\sqrt{2}}\bigl(\ket{00}_{AB} + \ket{11}_{AB}\bigr) \\
+    &= \frac{a}{\sqrt{2}}\ket{0}_D\ket{00}_{CA}\ket{0}_B + \frac{a}{\sqrt{2}}\ket{0}_D\ket{01}_{CA}\ket{1}_B
+     + \frac{b}{\sqrt{2}}\ket{1}_D\ket{10}_{CA}\ket{0}_B + \frac{b}{\sqrt{2}}\ket{1}_D\ket{11}_{CA}\ket{1}_B \\
+    &= \frac{1}{2}\Bigl[
+        \ket{\phi^+}_{CA}\ket{\psi}_{DB}
+      + \ket{\phi^-}_{CA}(I \otimes \sigma_z)\ket{\psi}_{DB}
+      + \ket{\psi^+}_{CA}(I \otimes \sigma_x)\ket{\psi}_{DB}
+      + \ket{\psi^-}_{CA}(I \otimes \sigma_z\sigma_x)\ket{\psi}_{DB}
+    \Bigr].
+\end{align*}
+After Alice measures $(C,A)$ in the Bell basis and Bob applies the corresponding local unitary on $B$, the state shared by $D$ (Charlie) and $B$ (Bob) becomes $a\ket{00}_{DB} + b\ket{11}_{DB}$, even though particles $D$ and $B$ never directly interacted.
+
+% [Slide 81]
+\subsection{Remote State Preparation and the Universal-NOT No-Go Theorem}
+
+In \emph{remote state preparation}, the target state $\ket{\phi}_C = a\ket{0}_C + b\ket{1}_C$ is \emph{known} to Alice and must be prepared in Bob's lab without sending a qubit. Communicating the continuous parameters $(a,b)$ directly takes infinitely many classical bits. Can pre-shared entanglement reduce this classical communication cost?
+
+% [Slide 82]
+Consider sharing the singlet state $\ket{\psi^-}_{AB} = \frac{1}{\sqrt{2}}(\ket{01} - \ket{10})$, which satisfies the basis-invariance symmetry property
+\[
+    \ket{\psi^-}_{AB} = \frac{1}{\sqrt{2}}\bigl(\ket{\phi}_A\ket{\bar{\phi}}_B - \ket{\bar{\phi}}_A\ket{\phi}_B\bigr)
+    \qquad \text{for any qubit state } \ket{\phi} = a\ket{0}+b\ket{1},
+\]
+where $\ket{\bar{\phi}} = b^*\ket{0} - a^*\ket{1}$ is the orthogonal state ($\braket{\phi}{\bar{\phi}} = 0$).
+If Alice measures in $\{\ket{\phi}, \ket{\bar{\phi}}\}$ and sends $1$ classical bit to Bob:
+\begin{itemize}
+    \item If Alice obtains $\ket{\bar{\phi}}$, Bob's qubit collapses directly to $\ket{\phi}$.
+    \item If Alice obtains $\ket{\phi}$, Bob's qubit collapses to $\ket{\bar{\phi}}$, and Bob would need a \emph{universal NOT} (spin-flip) gate $U_f\ket{\bar{\phi}} = \ket{\phi}$ for all $\ket{\phi}$.
+\end{itemize}
+
+% [Slide 83]
+\begin{warnbox}[title={No-Go for Universal NOT Gate (Slide 83)}]
+For general complex $a,b$, $\ket{\phi} = a\ket{0} + b\ket{1}$ and $\ket{\bar{\phi}} = b^*\ket{0} - a^*\ket{1}$. Because complex conjugation is anti-linear, \textbf{no universal unitary gate $U$ exists} such that $U\ket{\phi} = \ket{\bar{\phi}}$ for all $a,b \in \mathbb{C}$.
+
+\textbf{Restricted equatorial/real case:} If we restrict to real coefficients $a,b \in \mathbb{R}$, then $\ket{\bar{\phi}} = b\ket{0} - a\ket{1}$, and the fixed unitary $\sigma_x\sigma_z$ acts as a universal flip on this circle:
+\[
+    \sigma_x\sigma_z\bigl(b\ket{0} - a\ket{1}\bigr) = a\ket{0} + b\ket{1}.
+\]
+Thus remote state preparation for real states requires only $1$ classical bit.
+\end{warnbox}
+
+% [Slide 84]
+\subsection{Probabilistic Teleportation with a Non-Maximally Entangled State}
+
+Suppose Alice and Bob share a non-maximally entangled state
+\[
+    \ket{\chi}_{AB} = \alpha\ket{00}_{AB} + \beta\ket{11}_{AB} \qquad \text{with } 0 < \alpha < \beta \quad (\alpha,\beta \in \mathbb{R},\ \alpha^2+\beta^2=1).
+\]
+% [Slide 85]
+To distill a maximally entangled Bell state probabilistically (Procrustean method), Bob appends an ancilla qubit $\ket{0}_{B_1}$ in his lab and applies a two-qubit unitary $U$ on $(B, B_1)$ defined by
+\[
+    U\ket{00}_{BB_1} = \ket{00}_{BB_1}, \qquad
+    U\ket{10}_{BB_1} = \ket{1}_B\bigl(c\ket{0}_{B_1} + d\ket{1}_{B_1}\bigr),
+\]
+choosing $c = \alpha/\beta < 1$ (so $\beta c = \alpha$, and $|c|^2 + |d|^2 = 1$). The joint state becomes
+\begin{align*}
+    (I_A \otimes U_{BB_1})\bigl(\alpha\ket{00}_{AB} + \beta\ket{11}_{AB}\bigr)\ket{0}_{B_1}
+    &= \alpha\ket{000}_{ABB_1} + \beta c\ket{110}_{ABB_1} + \beta d\ket{111}_{ABB_1} \\
+    &= \bigl(\alpha\ket{00}_{AB} + \beta c\ket{11}_{AB}\bigr)\ket{0}_{B_1} + \beta d\ket{11}_{AB}\ket{1}_{B_1} \\
+    &= \sqrt{2}\alpha\,\frac{1}{\sqrt{2}}\bigl(\ket{00}_{AB} + \ket{11}_{AB}\bigr)\ket{0}_{B_1} + \beta d\ket{11}_{AB}\ket{1}_{B_1}.
+\end{align*}
+Bob measures the extra qubit $B_1$ in the $\{\ket{0}, \ket{1}\}$ basis and informs Alice of the result: with probability $(\sqrt{2}\alpha)^2 = 2\alpha^2$, outcome $\ket{0}_{B_1}$ occurs and the maximally entangled Bell state $\ket{\phi^+}_{AB}$ is created, enabling exact teleportation.
+
+% [Slide 86]
+\subsection{Three-Qubit GHZ State and Multiparty Entanglement Transfer}
+
+Consider three parties (Alice, Bob, Charlie) sharing the three-qubit GHZ state
+\[
+    \ket{\text{GHZ}}_{ABC} = \frac{1}{\sqrt{2}}\bigl(\ket{000}_{ABC} + \ket{111}_{ABC}\bigr).
+\]
+\paragraph{Assisted Bell-Pair Creation (Slides 86--87):}
+Charlie can help Alice and Bob share a Bell state:
+\begin{enumerate}
+    \item Charlie applies the Hadamard gate $H$ to qubit $C$.
+    \item Charlie measures $C$ in the computational $\{\ket{0}, \ket{1}\}$ basis and informs Alice of the outcome.
+    \item Alice applies a local unitary accordingly.
+\end{enumerate}
+% [Slide 87]
+Explicitly:
+\begin{align*}
+    \ket{\text{GHZ}}_{ABC}
+    &\xrightarrow{H_C} \frac{1}{\sqrt{2}}\ket{00}_{AB}\frac{1}{\sqrt{2}}\bigl(\ket{0}_C + \ket{1}_C\bigr)
+     + \frac{1}{\sqrt{2}}\ket{11}_{AB}\frac{1}{\sqrt{2}}\bigl(\ket{0}_C - \ket{1}_C\bigr) \\
+    &= \frac{1}{\sqrt{2}}\ket{\phi^+}_{AB}\ket{0}_C + \frac{1}{\sqrt{2}}\ket{\phi^-}_{AB}\ket{1}_C.
+\end{align*}
+If Charlie obtains $\ket{0}_C$, Alice does nothing; if Charlie obtains $\ket{1}_C$, Alice applies $\sigma_z$ on her qubit, leaving Alice and Bob in $\ket{\phi^+}_{AB}$.
+
+% [Slide 88]
+\paragraph{Transferring Entanglement via a GHZ State (Slides 88--91).}
+Suppose Dick and Alice share $\ket{\psi}_{DA_1} = a\ket{00}_{DA_1} + b\ket{11}_{DA_1}$, while Alice, Bob, and Charlie share $\ket{\text{GHZ}}_{ABC}$. The task is to transfer the entangled state between Dick and Alice to Bob and Charlie.
+
+% [Slide 89]
+\emph{Protocol:}
+\begin{enumerate}
+    \item Alice performs $(H\otimes I)U_{\text{CNOT}}$ on her two qubits $(A, A_1)$, measures both in the computational basis, and sends the $2$-bit result to Bob and Charlie.
+    \item Bob and Charlie apply local unitaries based on Alice's outcome:
+    \begin{center}
+    \begin{tabular}{ccc}
+    \toprule
+    Alice's outcome & Bob's unitary & Charlie's unitary \\
+    \midrule
+    $00$ & $I^B$ & $I^C$ \\
+    $10$ & $\sigma_z^B$ & $I^C$ \\
+    $01$ & $\sigma_x^B$ & $\sigma_x^C$ \\
+    $11$ & $\sigma_z^B\sigma_x^B$ & $\sigma_x^C$ \\
+    \bottomrule
+    \end{tabular}
+    \end{center}
+    \item Dick applies $H$ to qubit $D$, measures in the computational basis, and informs Bob of the result.
+    \item If Dick gets $1$, Bob applies $\sigma_z^B$ (and does nothing if Dick gets $0$).
+\end{enumerate}
+
+% [Slide 90]
+\emph{Verification:} Expanding the initial $5$-qubit state $\ket{\psi}_{DA_1}\ket{\text{GHZ}}_{ABC}$:
+\begin{align*}
+    \ket{\psi}_{DA_1}\ket{\text{GHZ}}_{ABC}
+    &= \bigl(a\ket{00}_{DA_1} + b\ket{11}_{DA_1}\bigr)\frac{1}{\sqrt{2}}\bigl(\ket{000}_{ABC} + \ket{111}_{ABC}\bigr) \\
+    &= \frac{a}{\sqrt{2}}\ket{00}_{A_1 A}\ket{000}_{DBC} + \frac{a}{\sqrt{2}}\ket{01}_{A_1 A}\ket{011}_{DBC}
+     + \frac{b}{\sqrt{2}}\ket{10}_{A_1 A}\ket{100}_{DBC} + \frac{b}{\sqrt{2}}\ket{11}_{A_1 A}\ket{111}_{DBC} \\
+    &= \frac{1}{2}\Bigl[
+        \ket{\phi^+}_{A_1 A}\bigl(a\ket{000}_{DBC} + b\ket{111}_{DBC}\bigr)
+      + \ket{\phi^-}_{A_1 A}\bigl(a\ket{000}_{DBC} - b\ket{111}_{DBC}\bigr) \\
+    &\qquad + \ket{\psi^+}_{A_1 A}\bigl(a\ket{011}_{DBC} + b\ket{100}_{DBC}\bigr)
+      + \ket{\psi^-}_{A_1 A}\bigl(a\ket{011}_{DBC} - b\ket{100}_{DBC}\bigr)
+    \Bigr].
+\end{align*}
+After Bob and Charlie's corrections, the remaining $3$-qubit state is $a\ket{000}_{DBC} + b\ket{111}_{DBC}$.
+% [Slide 91]
+Next, Dick applies $H$ to qubit $D$:
+\begin{align*}
+    a\ket{000}_{DBC} + b\ket{111}_{DBC}
+    &\xrightarrow{H_D} \frac{a}{\sqrt{2}}\bigl(\ket{0}_D + \ket{1}_D\bigr)\ket{00}_{BC}
+     + \frac{b}{\sqrt{2}}\bigl(\ket{0}_D - \ket{1}_D\bigr)\ket{11}_{BC} \\
+    &= \frac{1}{\sqrt{2}}\ket{0}_D\bigl(a\ket{00}_{BC} + b\ket{11}_{BC}\bigr)
+     + \frac{1}{\sqrt{2}}\ket{1}_D\bigl(a\ket{00}_{BC} - b\ket{11}_{BC}\bigr).
+\end{align*}
+Upon Dick's measurement and Bob's optional $\sigma_z^B$ flip, Bob and Charlie share $a\ket{00}_{BC} + b\ket{11}_{BC}$.
+
+% ============================================================================
+\section{Impossibility of Quantum Bit Commitment}
+
+% [Slide 92--93]
+\subsection{The Bit Commitment Task}
+
+Before a match starts, Alice must commit to one prediction:
+\[
+    \text{India will win (bit } 0\text{)} \quad\text{or}\quad \text{India will lose (bit } 1\text{)}.
+\]
+If her prediction turns out true, Bob pays Alice; otherwise Alice pays Bob.
+% [Slide 94--95]
+The protocol has two phases:
+\begin{enumerate}
+    \item \textbf{Commit phase:} Alice locks her chosen bit ($0$ or $1$) and sends evidence to Bob.
+    \item \textbf{Opening phase:} After the match ends, Alice reveals her bit and Bob verifies it.
+\end{enumerate}
+A secure bit commitment scheme must satisfy two conditions simultaneously:
+\begin{itemize}
+    \item \textbf{Binding:} Alice cannot change her committed bit after the commit phase.
+    \item \textbf{Concealing (Hiding):} Bob cannot learn Alice's committed bit before the opening phase.
+\end{itemize}
+In classical physics without computational assumptions, no law makes bit commitment unconditionally possible. Can quantum mechanics make it possible?
+
+% [Slide 96]
+\subsection{A Naive Quantum Protocol via Non-Unique Ensemble Decompositions}
+
+Because different ensembles can produce the same mixed state $I/2$, consider the following attempt:
+\begin{itemize}
+    \item \textbf{Commit phase:} Alice prepares $n$ spin states $\ket{0_y} \otimes \ket{0_y} \otimes \cdots \otimes \ket{0_y}$.
+    \begin{itemize}
+        \item To commit \textbf{Bit $0$}, she measures $\sigma_z$ on all $n$ qubits, records the results, and sends the $n$ collapsed qubits to Bob.
+        \item To commit \textbf{Bit $1$}, she measures $\sigma_x$ on all $n$ qubits, records the results, and sends the $n$ collapsed qubits to Bob.
+    \end{itemize}
+    In both cases, Bob's $n$-qubit state from his perspective is
+    \[
+        \frac{I}{2} \otimes \frac{I}{2} \otimes \cdots \otimes \frac{I}{2},
+    \]
+    so Bob cannot recover any information about the committed bit before opening.
+
+    % [Slide 97]
+    \item \textbf{Opening phase:} Alice announces her bit ($0$ or $1$) along with the $n$ spin polarization outcomes she recorded. Bob measures $\sigma_z$ (for bit $0$) or $\sigma_x$ (for bit $1$) on all $n$ qubits and checks that his outcomes match Alice's announced list.
+    If Alice tries to cheat honestly using single qubits (say committing to $0$ and claiming $1$), her chance of guessing all $n$ outcomes in the complementary basis is $(1/2)^n \to 0$.
+\end{itemize}
+
+% [Slide 98]
+\subsection{Entanglement Cheating Attack and Impossibility}
+
+However, entanglement renders this protocol completely insecure:
+\begin{itemize}
+    \item \textbf{Cheating in the Commit Phase (Slide 98):} Instead of measuring single qubits, Alice prepares $n$ entangled Bell pairs, each in the state
+    \[
+        \ket{\phi^+}_{AB} = \frac{1}{\sqrt{2}}\bigl(\ket{00} + \ket{11}\bigr),
+    \]
+    and sends one qubit ($B$) from each pair to Bob while keeping the other qubit ($A$) in her own lab. She commits to \emph{no bit} yet. Because each qubit with Bob has the exact same reduced density matrix $\rho_B = I/2$, Bob has no way to detect this cheating.
+
+    % [Slide 99]
+    \item \textbf{Cheating in the Opening Phase (Slide 99):} After the match finishes, Alice decides which bit ($0$ or $1$) she wants to reveal and chooses her measurement basis on her $n$ kept qubits accordingly, exploiting the identity
+    \[
+        \ket{\phi^+}_{AB} = \frac{1}{\sqrt{2}}\bigl(\ket{00} + \ket{11}\bigr) = \frac{1}{\sqrt{2}}\bigl(\ket{++} + \ket{--}\bigr).
+    \]
+    \begin{itemize}
+        \item To open \textbf{Bit $0$}, Alice measures $\sigma_z$ on her $n$ qubits.
+        \item To open \textbf{Bit $1$}, Alice measures $\sigma_x$ on her $n$ qubits.
+    \end{itemize}
+    Because of the perfect correlation in both the $\sigma_z$ and $\sigma_x$ bases, Alice learns with certainty the results of all measurements Bob will perform, cheating with probability $1$. (More generally, by the HJW theorem, any perfectly concealing quantum bit commitment protocol can be cheated by Alice via purification.)
+\end{itemize}
+
+% [Slide 100]
+\begin{keybox}[title={Concluding Characterization (Slide 100)}]
+For some scientists, quantum mechanics is characterized by two fundamental information-theoretic principles:
+\begin{enumerate}
+    \item[(a)] The \textbf{possibility} of secret key generation.
+    \item[(b)] The \textbf{impossibility} of bit commitment.
+\end{enumerate}
+\end{keybox}
+
+\end{document}
